@@ -77,7 +77,8 @@ multiverge-tree/
 │   ├── architecture-overview.svg      # 16:9 宽屏五层架构总览图
 │   ├── topology-dual.svg              # 双家协同完整终端架构图
 │   ├── topology-tri.svg               # 三家联合完整终端架构图
-│   └── topology-single.svg            # 单家独立完整终端架构图
+│   ├── topology-single.svg            # 单家独立完整终端架构图
+│   └── sponsor-alipay.png             # 支付宝赞赏码（已脱敏去姓名）
 ├── docs/
 │   ├── index.html                     # 在线交互展示页（GitHub Pages /docs 入口）
 │   ├── 01-architecture.md             # 五层骨架、两层记忆隔离与通用角色权限矩阵
@@ -125,12 +126,14 @@ multiverge-tree/
 **Multiverge Tree** 完全按 MIT 协议免费开源，不设付费墙、不藏核心设计。如果这套五层骨架、7/5 软硬分治与防偏见把关协议替你省下了大量多智能体踩坑时间，欢迎给仓库点一颗 **Star**，或自愿请作者喝杯咖啡支持持续迭代：
 
 - **点亮 Star**：点击右上角 Star，让更多多智能体开发者看到这套规范。
-- **微信 / 支付宝赞赏**：点击下方折叠栏展开赞赏二维码（完全自愿，丰俭由人）。
+- **支付宝赞赏**：点击下方折叠栏扫码打赏（完全自愿，丰俭由人）。
 
 <details>
-<summary><b>展开查看赞赏支持说明（微信 / 支付宝收款码入口）</b></summary>
+<summary><b>展开查看支付宝赞赏码（请作者喝杯咖啡）</b></summary>
 
-> 作者赞赏收款码即将补充上传至 `assets/sponsor-wechat.png` 与 `assets/sponsor-alipay.png`；也可通过右上角 **Sponsor** 按钮直达本区支持作者。感谢每一位开源同行者的鼓励！
+<p align="center">
+  <img src="./assets/sponsor-alipay.png" alt="Alipay Sponsor QR Code" width="240"/>
+</p>
 
 </details>
 
