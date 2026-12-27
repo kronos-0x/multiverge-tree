@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kronos-0x.github.io/multiverge-tree/schemas/review-receipt.schema.json",
+  "title": "Multiverge Tree Formal Review Receipt",
+  "description": "Machine-verifiable 6-field receipt enforced by local deterministic hard gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "stage",
+    "reviewer_family",
+    "producer_family",
+    "paraphrase_summary",
+    "artifact_fingerprint",
+    "handoff_package",
+    "checks_summary",
+    "verdict",
+    "pending_cross_family_review"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "stage1_plan",
+        "stage2_debug",
+        "stage3_delivery"
+      ]
+    },
+    "reviewer_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "paraphrase_summary": {
+      "type": "string",
+      "minLength": 20
+    },
+    "artifact_fingerprint": {
+      "type": "string",
+      "minLength": 8
+    },
+    "handoff_package": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks_summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "severity",
+          "summary"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "Blocker",
+              "Major",
+              "Nit"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "PASS",
+        "CHANGES",
+        "UNSURE"
+      ]
+    },
+    "pending_cross_family_review": {
+      "type": "boolean"
+    }
+  }
+}

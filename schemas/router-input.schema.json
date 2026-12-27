@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kronos-0x.github.io/multiverge-tree/schemas/router-input.schema.json",
+  "title": "Multiverge Tree Router Whitelist Input",
+  "description": "Strict whitelist payload sent to the lightweight router. Raw code, stack traces, file paths, and business data are forbidden.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stage",
+    "est_files",
+    "est_lines",
+    "requirements_locked",
+    "touches_core_logic",
+    "has_write_path_conflict",
+    "est_mem_mb",
+    "available_roles",
+    "consecutive_same_error",
+    "sanitized_summary"
+  ],
+  "properties": {
+    "stage": {
+      "type": "string",
+      "enum": [
+        "pre_work",
+        "dispatch",
+        "running",
+        "wrap_up"
+      ]
+    },
+    "est_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "est_lines": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "requirements_locked": {
+      "type": "boolean"
+    },
+    "touches_core_logic": {
+      "type": "boolean"
+    },
+    "has_write_path_conflict": {
+      "type": "boolean"
+    },
+    "est_mem_mb": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "coordinator",
+          "executor",
+          "strategist",
+          "explorer",
+          "researcher",
+          "scribe",
+          "worker",
+          "local_reviewer",
+          "verifier",
+          "arbiter"
+        ]
+      }
+    },
+    "consecutive_same_error": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sanitized_summary": {
+      "type": "string",
+      "maxLength": 300
+    }
+  }
+}

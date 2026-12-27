@@ -1,0 +1,38 @@
+name: Specs Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-specs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate JSON Schemas, Templates, and SVG XML
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+
+          for p in sorted(pathlib.Path("schemas").glob("*.json")):
+              obj = json.loads(p.read_text(encoding="utf-8"))
+              assert "$schema" in obj and "properties" in obj, f"Invalid schema: {p}"
+              print(f"SCHEMA_OK: {p}")
+
+          checklist = json.loads(pathlib.Path("templates/acceptance-checklist.json").read_text(encoding="utf-8"))
+          assert len(checklist) == 12, f"Expected 12 acceptance tests, got {len(checklist)}"
+          print(f"CHECKLIST_OK: {len(checklist)} baselines")
+
+          for svg in sorted(pathlib.Path("assets").glob("*.svg")):
+              ET.fromstring(svg.read_text(encoding="utf-8"))
+              print(f"SVG_XML_OK: {svg}")
+          PY
