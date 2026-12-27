@@ -5,7 +5,7 @@
       .hi{fill:#e6edf3}.dim{fill:#8b949e}.faint{fill:#6e7681}
       .b{font-weight:700}.c{text-anchor:middle}.e{text-anchor:end}
       .t1{font-size:16px}.t2{font-size:13px}.t3{font-size:11.5px}.s{font-size:10.5px}
-      .bl{fill:#79b8ff}.gm{fill:#ffa657}.cx{fill:#b392f0}.cl{fill:#56d4c8}.rt{fill:#7ee787}.rev{fill:#e3b341}.rd{fill:#ff7b72}
+      .bl{fill:#79b8ff}.exec{fill:#ffa657}.ver{fill:#b392f0}.core{fill:#56d4c8}.rt{fill:#7ee787}.rev{fill:#e3b341}.rd{fill:#ff7b72}
     </style>
     <marker id="oa" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
     <marker id="ob" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#79b8ff"/></marker>
@@ -24,8 +24,8 @@
   <text x="28" y="66" class="t1 b hi">MULTIVERGE TREE</text>
   <text x="206" y="66" class="t2 dim">统一五层多智能体协同架构 · 做审异构 · 软硬分治 · 零假通过</text>
   <rect x="756" y="48" width="106" height="24" rx="5" fill="#13233a" stroke="#388bfd"/><text x="809" y="64" class="c s b bl">三家联合 Tri</text>
-  <rect x="872" y="48" width="106" height="24" rx="5" fill="#281d10" stroke="#db6d28"/><text x="925" y="64" class="c s b gm">双家协同 Dual</text>
-  <rect x="988" y="48" width="106" height="24" rx="5" fill="#102927" stroke="#2f8f87"/><text x="1041" y="64" class="c s b cl">单家独立 Single</text>
+  <rect x="872" y="48" width="106" height="24" rx="5" fill="#281d10" stroke="#db6d28"/><text x="925" y="64" class="c s b exec">双家协同 Dual</text>
+  <rect x="988" y="48" width="106" height="24" rx="5" fill="#102927" stroke="#2f8f87"/><text x="1041" y="64" class="c s b core">单家独立 Single</text>
   <line x1="24" y1="84" x2="1096" y2="84" stroke="#21262d"/>
 
   <!-- LEFT COLUMN: L0 + L1 + L2 (x=24..346) -->
@@ -37,7 +37,7 @@
   <line x1="183" y1="170" x2="183" y2="194" stroke="#7d8590" stroke-width="1.4" marker-end="url(#oa)"/>
 
   <rect x="24" y="196" width="318" height="92" rx="8" fill="#161b22" stroke="#ffa657" stroke-width="1.2"/>
-  <text x="40" y="217" class="s b gm">L1 · 分层统筹层（两层记忆隔离）</text>
+  <text x="40" y="217" class="s b exec">L1 · 分层统筹层（两层记忆隔离）</text>
   <text x="40" y="238" class="t3 hi">顶层通用统筹 + 隔离式专项项目代理</text>
   <text x="40" y="257" class="s dim">• 顶层共享规则与红绿榜，不存项目进度</text>
   <text x="40" y="274" class="s dim">• 专项代理只读本项目状态卡，不下场写代码</text>
@@ -60,10 +60,10 @@
   <line x1="342" y1="395" x2="376" y2="395" stroke="#79b8ff" stroke-width="1.6" marker-end="url(#ob)"/>
 
   <rect x="378" y="98" width="348" height="378" rx="8" fill="#12171f" stroke="#db6d28" stroke-width="1.3"/>
-  <text x="394" y="121" class="s b gm">L3 · 多角色执行工作层（按拓扑映射 1 / 2 / 3 家族）</text>
+  <text x="394" y="121" class="s b exec">L3 · 多角色执行工作层（按拓扑映射 1 / 2 / 3 家族）</text>
 
   <rect x="394" y="134" width="316" height="72" rx="6" fill="#0d1117" stroke="#56d4c8"/>
-  <text x="408" y="155" class="t3 b cl">执行主力（Primary）+ 架构规划员（仅大活）</text>
+  <text x="408" y="155" class="t3 b core">执行主力（Primary）+ 架构规划员（仅大活）</text>
   <text x="408" y="174" class="s dim">先读懂现状 → 写草案 → 实施中按真实 diff 重算</text>
   <text x="408" y="192" class="s rt">普通小活（≤10 文件 / ≤600 行且非核心）自检直通</text>
 
@@ -88,8 +88,8 @@
   <rect x="394" y="386" width="316" height="76" rx="6" fill="#161b22" stroke="#30363d" stroke-dasharray="3 2"/>
   <text x="408" y="405" class="s b hi">三种部署拓扑平滑切换（共享同一骨架）</text>
   <text x="408" y="423" class="s"><tspan class="bl b">三家</tspan><tspan class="dim">：A 统筹核心 · B 高频吞吐 · C 把关重算 + 有限三审</tspan></text>
-  <text x="408" y="439" class="s"><tspan class="gm b">双家</tspan><tspan class="dim">：执行家族干活统筹 · 把关家族独立审核重算</tspan></text>
-  <text x="408" y="455" class="s"><tspan class="cl b">单家</tspan><tspan class="dim">：高/中/轻三档 · 零历史隔离审 · 标 [待跨家复核]</tspan></text>
+  <text x="408" y="439" class="s"><tspan class="exec b">双家</tspan><tspan class="dim">：执行家族干活统筹 · 把关家族独立审核重算</tspan></text>
+  <text x="408" y="455" class="s"><tspan class="core b">单家</tspan><tspan class="dim">：高/中/轻三档 · 零历史隔离审 · 标 [待跨家复核]</tspan></text>
 
   <!-- RIGHT COLUMN: L4 VERIFICATION & CIRCUIT BREAKER (x=762..1096) -->
   <line x1="726" y1="210" x2="760" y2="210" stroke="#e3b341" stroke-width="1.6" marker-end="url(#oy)"/>
@@ -107,7 +107,7 @@
   <text x="792" y="249" class="s dim">Blocker 必改 · Major 应改 · Nit 默认不改</text>
 
   <rect x="778" y="274" width="302" height="86" rx="6" fill="#0d1117" stroke="#8a63d2"/>
-  <text x="792" y="295" class="t3 b cx">疑难二审与有限三审（严控配额熔断）</text>
+  <text x="792" y="295" class="t3 b ver">疑难二审与有限三审（严控配额熔断）</text>
   <text x="792" y="314" class="s dim">• 二审排除制作家族，每原任务限 1 次（超时不重置）</text>
   <text x="792" y="331" class="s dim">• 有限三审（仅三家）：双强同版冲突且第三家零参与</text>
   <text x="792" y="348" class="s rd">• 仍无解 → 停止续跑，保留现场转「受阻交接」</text>

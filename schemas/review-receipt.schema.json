@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kronos-0x.github.io/multiverge-tree/schemas/review-receipt.schema.json",
+  "$id": "https://raw.githubusercontent.com/kronos-0x/multiverge-tree/main/schemas/review-receipt.schema.json",
   "title": "Multiverge Tree Formal Review Receipt",
-  "description": "Machine-verifiable 6-field receipt enforced by local deterministic hard gates.",
+  "description": "Machine-verifiable 10-field JSON representation of the 6-field human-readable formal review receipt enforced by local deterministic hard gates.",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kronos-0x.github.io/multiverge-tree/schemas/task-state.schema.json",
+  "$id": "https://raw.githubusercontent.com/kronos-0x/multiverge-tree/main/schemas/task-state.schema.json",
   "title": "Multiverge Tree Deterministic Hard-Gate Task State",
   "description": "Tracks per-check ledgers, diff scale recalculation, arbiter quota (max 1, never reset), and blocked handoff status.",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kronos-0x.github.io/multiverge-tree/schemas/router-input.schema.json",
+  "$id": "https://raw.githubusercontent.com/kronos-0x/multiverge-tree/main/schemas/router-input.schema.json",
   "title": "Multiverge Tree Router Whitelist Input",
   "description": "Strict whitelist payload sent to the lightweight router. Raw code, stack traces, file paths, and business data are forbidden.",
   "type": "object",

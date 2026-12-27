@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kronos-0x.github.io/multiverge-tree/schemas/router-output.schema.json",
+  "$id": "https://raw.githubusercontent.com/kronos-0x/multiverge-tree/main/schemas/router-output.schema.json",
   "title": "Multiverge Tree Router Decision Output",
   "description": "Decisions are only auto-adopted when confidence >= 0.90; anything below 0.90 falls back to the primary executor.",
   "type": "object",

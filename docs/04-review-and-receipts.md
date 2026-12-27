@@ -29,6 +29,18 @@
   └── review-stage3-v1.md        # 时刻 ③ 交付验收材料包（退修重交递增 v2）
 ```
 
-## 4. 六字段正式回执契约
+## 4. 人类可读 6 字段与机读 10 字段回执映射
 
-标准文本模板见 [`../templates/review-receipt.template.md`](../templates/review-receipt.template.md)，机读校验规则见 [`../schemas/review-receipt.schema.json`](../schemas/review-receipt.schema.json)。缺失字段、原样回显占位符、多家族下同家族签收、拿阶段 ①/② `PASS` 冒充交付、或审后再改动哪怕 1 行代码，本地硬闸门一律判未通过。
+标准文本模板见 [`../templates/review-receipt.template.md`](../templates/review-receipt.template.md)，机读校验规则见 [`../schemas/review-receipt.schema.json`](../schemas/review-receipt.schema.json)。本地硬闸门校验时，人类可读回执与 JSON Schema 10 个必填字段按以下关系一一对应：
+
+| 人类可读回执区段 | 对应 JSON Schema 必填字段 | 硬闸门校验要点 |
+|---|---|---|
+| 先复述（2 到 3 句） | `paraphrase_summary` | 非空且至少 20 字，缺失直接判回执不合规退回重审 |
+| 任务 | `task_id` | 精确匹配当前活动任务标识 |
+| 阶段 | `stage` | 交付放行仅认 `stage3_delivery` |
+| 实际模型家族 | `reviewer_family` + `producer_family` | 多家族模式下严禁两者相等 |
+| 材料与产物版本 | `handoff_package` + `artifact_fingerprint` | 必须精确匹配当前最新产物指纹，审后改 1 行即失效 |
+| 检查结果 | `checks_summary` | 核验已跑分项检查与独立重算摘要 |
+| 结论与跨家标记 | `verdict` + `pending_cross_family_review` | 单家独立或降级签收核心产物时强制置 `true` 并显式标 `[待跨家复核]` |
+
+缺失任一必填项、原样回显模板占位符、多家族下同家族签收、拿阶段 ①/② `PASS` 冒充交付、或审后再改动哪怕 1 行代码，本地硬闸门一律判未通过。
