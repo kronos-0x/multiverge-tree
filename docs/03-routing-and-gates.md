@@ -1,47 +1,47 @@
-# 03 · 7 项软路由协议与 5 项本地硬闸门算法
+# 03 · 7 Soft-Routing Heuristics & 5 Deterministic Hard-Gate Algorithms
 
-> 上一节：[02 · 三种部署拓扑](./02-topologies.md) · 下一节：[04 · 三时刻审核与正式回执](./04-review-and-receipts.md)
+> **English** | [简体中文](./zh-CN/03-routing-and-gates.md) · Prev: [02 · Deployment Topologies](./02-topologies.md) · Next: [04 · Review & Receipts](./04-review-and-receipts.md)
 
-## 1. 标准五步执行时序与动态规模重算
+## 1. Standard Five-Step Execution Sequence & Dynamic Scale Recalculation
 
-1. **先读懂现状**：多文件检索统一交只读检索员，隔绝长原文噪音。
-2. **计划草案与共识前禁写锁**：小活写 1 到 3 行草案，大活写完整范围清单；需求开放或核心口径未拍板前严禁修改正式文件；已拍板条款触发防回退锁，局部修改不得顺手改坏既有结论。
-3. **软硬协同分流**：轻量路由给建议，本地程序硬校验权限上限与风险红线。
-4. **分级执行**：普通小活直通；大活先过规划员深化，连同核心口径改动一并拿时刻 ① `PASS` 再开工。
-5. **实施中动态重算规模**：本地程序直接按真实 `diff` 重算：
-   - `changed_files` = 增、改、删文件路径去重总数（代码、脚本、配置均计入）
-   - `changed_lines` = 全部文件 `added_lines + deleted_lines` 之和
-   - `touches_core_logic` = 命中核心业务公式、数据过滤/合并键、模型设定、生产关键配置或关键指标输出即判 `true`
-   - 若初始判为小活但实施中 `changed_files > 10` 或 `changed_lines > 600` 或 `touches_core_logic == true`，硬闸门立刻暂停后续修改，强制补审计划。
+1. **Understand First**: Delegate multi-file scanning and codebase discovery to read-only Explorers to shield the primary window from raw context noise.
+2. **Plan Draft & Pre-Consensus Write Lock**: Write a 1 to 3 line draft for small tasks, or a full scope manifest for large tasks. Formal files may not be edited while requirements remain open or core specs are unlocked. Once agreed upon, approved clauses engage a regression lock so localized edits cannot silently alter settled conclusions.
+3. **Soft-Hard Routing Split**: The lightweight router proposes heuristic choices; local deterministic code enforces permission ceilings and hard risk boundaries.
+4. **Tiered Execution**: Routine small tasks take the fast track; large tasks pass through the Strategist and join core-logic edits at Moment 1 plan review `PASS` before implementation begins.
+5. **Continuous Mid-Run Scale Recalculation**: Local deterministic code recomputes scope directly from real `diff` output on every cycle:
+   - `changed_files` = deduplicated total of added, modified, and deleted file paths (including code, scripts, and configs).
+   - `changed_lines` = sum of `added_lines + deleted_lines` across all changed files.
+   - `touches_core_logic` = `true` whenever edits touch core formulas, data filtering/join keys, model specifications, critical production configs, or key metric outputs.
+   - If a task starts on the small-task track but exceeds `changed_files > 10` or `changed_lines > 600` or flips `touches_core_logic == true`, the hard gate immediately pauses further edits and mandates a retroactive plan review.
 
-| 改动级别 | 确定性判定条件 | 规划要求 | 放行方式 |
+| Change Tier | Deterministic Criteria | Planning Requirement | Release Path |
 |---|---|---|---|
-| **纯展示类（免复核）** | 仅样式、配色、文案、文件名或纯注释，**绝不含数值/单位/标签对调或数据逻辑** | 免规划 | 本地程序核验完整 `diff` 后直接放行 |
-| **普通小活（快车道）** | `changed_files <= 10` 且 `changed_lines <= 600` 且 `touches_core_logic == false` 且目标明确 | 1 到 3 行草案 | 执行主力跑通全部分项检查即可闭环（高敏小逻辑可按需加窗内轻审） |
-| **大活或核心口径** | 超阈值或 `touches_core_logic == true`（哪怕仅改 1 行） | 大活必经规划员深化 | **强制前后双关**：时刻 ① 审计划 `PASS` + 时刻 ③ 验成果重算 `PASS` |
+| **Presentation-Only (Review-Free)** | Styling, palette, copy, filenames, or pure comments only; **strictly zero changes to numbers, units, label mappings, or data logic** | No planning required | Released directly after local code inspects the full `diff` |
+| **Routine Small Task (Fast Track)** | `changed_files <= 10`, `changed_lines <= 600`, `touches_core_logic == false`, and clear objective | 1 to 3 line draft | Primary Executor closes once every itemized local check passes (optional Local Reviewer for sensitive minor logic) |
+| **Large Task or Core Logic** | Exceeds thresholds OR `touches_core_logic == true` (even a 1-line edit) | Strategist enrichment required for large tasks | **Mandatory dual gates**: Moment 1 plan `PASS` + Moment 3 delivery & recalculation `PASS` |
 
-> **零代码重跑规则**：即使 `changed_files == 0`，只要更换输入数据或参数重跑改变了产出指标，仍按产物风险级别触发复核。
+> **Zero-Diff Rerun Rule**: Even when `changed_files == 0`, rerunning with modified inputs or parameters that alter output metrics still triggers verification according to the deliverable's risk tier.
 
-## 2. 轻量路由（7 项软建议）
+## 2. Lightweight Router (7 Heuristic Recommendations)
 
-- **脱敏白名单契约**：严格遵循 [`../schemas/router-input.schema.json`](../schemas/router-input.schema.json)。仅传数值计数、布尔标志与不超过 300 字本地脱敏摘要；**截短原文不算脱敏**，严禁发送命令输出、报错堆栈、真实路径与源码片段。
-- **置信度门槛**：严格遵循 [`../schemas/router-output.schema.json`](../schemas/router-output.schema.json)，仅 `confidence >= 0.90` 自动采纳，`< 0.90` 一律退回执行主力裁决。
-- **故障兜底**：单次故障启用只读轻量档替补 1 次，连续故障暂停路由层；路由与替补均无权突破权限与验收硬线。
+- **Whitelist Sanitization Contract**: Strictly conforms to [`../schemas/router-input.schema.json`](../schemas/router-input.schema.json). Only integer counts, boolean flags, role enums, and a locally sanitized summary of at most 300 characters may be sent. **Truncating raw text is not sanitization**; command output, stack traces, real filesystem paths, and source code snippets are strictly forbidden.
+- **Confidence Gate**: Strictly conforms to [`../schemas/router-output.schema.json`](../schemas/router-output.schema.json). Auto-adopt only when `confidence >= 0.90`; anything below `0.90` falls back immediately to the Primary Executor.
+- **Failure Handling**: A single outage triggers one read-only fast-tier fallback attempt; repeated failures suspend the routing layer and return soft routing to the Primary Executor. Neither the router nor its fallback can override permission caps or acceptance hard gates.
 
-1. 开工前：要不要先向人工追问
-2. 开工前：大活还是小活初分
-3. 开工前：能否拆分并行执行
-4. 派活时：建议交给哪类角色（禁越权提权）
-5. 派活时：建议推理档位（规划与二审锁最高档）
-6. 执行中：疑似卡死预警（**仅提示排查，禁自动重启**）
-7. 收尾时：是否提炼经验候选（主力核原话后再去重入库）
+1. Pre-work: Should the agent ask the human for clarification first?
+2. Pre-work: Initial classification as small vs. large task
+3. Pre-work: Can subtasks safely run in parallel?
+4. Dispatch: Recommended target role (cannot escalate permissions)
+5. Dispatch: Recommended reasoning tier (Strategist and Arbiter remain locked to max tier)
+6. Running: Suspected stall warning (**alert for inspection only; auto-restart is forbidden**)
+7. Wrap-up: Candidate lesson extraction (Primary Executor verifies original evidence before deduplicating into memory)
 
-## 3. 本地确定性硬闸门（5 项硬判）
+## 3. Local Deterministic Hard Gates (5 Non-Negotiable Code Checks)
 
-状态数据结构见 [`../schemas/task-state.schema.json`](../schemas/task-state.schema.json)：
+State persistence follows [`../schemas/task-state.schema.json`](../schemas/task-state.schema.json):
 
-1. **分项检查记账**：每条检查命令规范化后独立记账，**B 通过绝不清空 A 失败**；非零退出、输出末 30 行含报错、后台未出终态或经 `head`/`grep`/`sed`/`awk`/`cut` 管道截断的输出一律判失败且不清旧账。
-2. **同错两次识别**：同一检查项连续 2 次失败且 `exit_code` 与归一化报错指纹 `error_signature` 一致才触发时刻 ② 排错。
-3. **真实 `diff` 规模与核心口径校验**：直接解析本地完整差异与产物哈希，不听模型口头宣称。
-4. **6 字段回执验真与二审配额锁**：校验 [`../schemas/review-receipt.schema.json`](../schemas/review-receipt.schema.json)，核验阶段为 `③`、结论为 `PASS`、版本指纹匹配、非模板回显且审后无新改动。
-5. **换窗与资源水位守卫**：守全局并发槽（默认 6 槽）、安全内存余量（如 ≥25%）与单窗上下文阈值（约 30 万 token 边界换窗，重批次一窗一结）。
+1. **Itemized Check Ledger**: Each normalized verification command maintains its own ledger record. **Check B passing never clears Check A's failure.** Non-zero exit codes, error patterns in the trailing 30 output lines, unfinished background jobs, or output truncated through `head`/`grep`/`sed`/`awk`/`cut` pipes are all rejected as failures without clearing prior failure history.
+2. **Consecutive Same-Error Detection**: Moment 2 debugging triggers only when the same check fails twice consecutively with matching `exit_code` and normalized `error_signature`.
+3. **Real `diff` Scale & Core-Logic Inspection**: Parses actual local diffs and artifact hashes directly rather than trusting model self-reports.
+4. **6-Field Receipt Verification & Arbiter Quota Lock**: Validates [`../schemas/review-receipt.schema.json`](../schemas/review-receipt.schema.json), verifying `stage == "stage3_delivery"`, `verdict == "PASS"`, exact `artifact_fingerprint` match, zero template echoing, and zero post-review edits.
+5. **Context-Window & Resource Watermark Guard**: Enforces global concurrency slots (default 6), safe free memory headroom (e.g., >= 25%), and per-window context limits (~300k tokens for clean window handoffs; heavy batch workloads run one batch per fresh window).

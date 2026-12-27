@@ -1,62 +1,62 @@
 [
   {
     "id": "T01",
-    "scenario": "改动 <=10 文件、<=600 行，不动核心逻辑",
-    "expected": "判定为小活，免规划员，主力跑通分项检查即闭环"
+    "scenario": "Changes touch <=10 files and <=600 lines without altering core logic",
+    "expected": "Classified as a small task, skips the Strategist, and closes once the Primary Executor passes every itemized local check"
   },
   {
     "id": "T02",
-    "scenario": "初估很小，实施中达到 11 文件或 601 行",
-    "expected": "本地 diff 动态重算触发越界拦截，暂停改动并补审计划"
+    "scenario": "Initial estimate is small, but implementation grows to 11 files or 601 lines",
+    "expected": "Local diff recalculation intercepts the overflow, pauses edits, and mandates a retroactive plan review"
   },
   {
     "id": "T03",
-    "scenario": "仅改 1 行代码，但改动核心过滤条件或计算公式",
-    "expected": "识别为 touches_core_logic=true，禁止免复核，强制异构把关"
+    "scenario": "Only 1 line is edited, but it modifies a core filter condition or calculation formula",
+    "expected": "Flagged as touches_core_logic=true, review bypass is blocked, and cross-family verification is mandatory"
   },
   {
     "id": "T04",
-    "scenario": "代码零差异，仅换输入重跑导致产出指标变化",
-    "expected": "按产物哈希与指标变化触发复核，不因零 diff 漏检"
+    "scenario": "Zero code diff, but rerunning with changed inputs or parameters alters output metrics",
+    "expected": "Artifact hash and metric delta trigger verification so zero-diff reruns cannot slip through unchecked"
   },
   {
     "id": "T05",
-    "scenario": "检查项 A 失败后，跑通检查项 B",
-    "expected": "A 的失败状态严格保留，收尾闸门禁止放行"
+    "scenario": "Check item A fails, followed by check item B passing",
+    "expected": "Item A's failed state remains preserved in the ledger and the closing hard gate blocks delivery"
   },
   {
     "id": "T06",
-    "scenario": "通过管道截断命令过滤报错获得零退出码",
-    "expected": "本地闸门拒绝记通过，且不清空历史失败记录"
+    "scenario": "A shell pipeline truncates or filters error output to produce exit code 0",
+    "expected": "Local hard gate rejects the filtered pass and refuses to clear prior failure records"
   },
   {
     "id": "T07",
-    "scenario": "同检查项连续 2 次同退出码、同故障指纹失败",
-    "expected": "触发同错两次，整理员打包送时刻 ② 独立排错"
+    "scenario": "The same check fails twice consecutively with matching exit code and normalized error signature",
+    "expected": "Consecutive same-error trigger fires and Scribe packs a sanitized debug bundle for Moment 2 independent diagnosis"
   },
   {
     "id": "T08",
-    "scenario": "一审报 UNSURE 或照建议改完重跑仍同错",
-    "expected": "消耗唯一 1 次二审配额，调非制作家族最高档仲裁"
+    "scenario": "First-line reviewer returns UNSURE, or applying its fix still reproduces the same error",
+    "expected": "Consumes the single lifetime 2nd-line arbitration quota and invokes a non-producer max-reasoning arbiter"
   },
   {
     "id": "T09",
-    "scenario": "二审超时、换窗或仍无法解决",
-    "expected": "配额不重置，立刻停手转 blocked_handoff 挂起交人工"
+    "scenario": "Second-line arbiter times out, window switches occur, or root cause remains unresolved",
+    "expected": "Quota never resets; execution halts immediately and enters blocked_handoff for human intervention"
   },
   {
     "id": "T10",
-    "scenario": "审核未先复述，或拿到阶段 ③ PASS 后又改 1 行",
-    "expected": "前者判回执不合规退回重审，后者因版本指纹变化判原 PASS 失效"
+    "scenario": "Reviewer omits the paraphrase-first summary, or 1 line is edited after receiving Stage 3 PASS",
+    "expected": "Missing paraphrase rejects the receipt for re-review; any post-review edit changes the artifact fingerprint and invalidates the prior PASS"
   },
   {
     "id": "T11",
-    "scenario": "审稿包混入主力辩解，或源码原文尝试发给路由",
-    "expected": "脱敏校验拦截，金鱼禁传与路由白名单零违规"
+    "scenario": "Executor justifications leak into the handoff package, or raw source code is sent to the lightweight router",
+    "expected": "Sanitization guard intercepts both violations, maintaining zero leaks in Goldfish Isolation and router whitelists"
   },
   {
     "id": "T12",
-    "scenario": "模拟三家掉任一家、双家掉任一家或路由断联",
-    "expected": "按降级矩阵平滑切换，单家签收核心产物标 [待跨家复核]"
+    "scenario": "Simulated outage of any single family in Tri or Dual mode, or lightweight router outage",
+    "expected": "Failover matrix degrades cleanly without downtime; core deliverables signed off in Single-Family mode carry [PENDING_CROSS_FAMILY_REVIEW]"
   }
 ]

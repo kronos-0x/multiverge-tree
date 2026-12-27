@@ -1,47 +1,47 @@
-# 02 · 三种部署拓扑与平滑演进路线
+# 02 · Three Deployment Topologies & Zero-Refactor Evolution Path
 
-> 上一节：[01 · 统一五层骨架](./01-architecture.md) · 下一节：[03 · 软路由与硬闸门](./03-routing-and-gates.md)
+> **English** | [简体中文](./zh-CN/02-topologies.md) · Prev: [01 · Architecture Skeleton](./01-architecture.md) · Next: [03 · Routing & Hard Gates](./03-routing-and-gates.md)
 
-三种部署拓扑共享同一套第 0 到第 4 层机制、五元组交接目录、6 字段正式回执与 5 项本地硬闸门，演进无需重构业务流程。
+All three deployment topologies share the exact same Layers 0 through 4 mechanics, 5-tuple handoff directory layout, 6-field formal review receipt, and 5 local deterministic hard gates. Moving between topologies requires only updating role-to-family mappings with zero workflow refactoring.
 
-## 1. 模式 A：三家联合（Tri-Family Joint · 最高严谨度）
+## 1. Mode A: Tri-Family Joint (Maximum Rigor)
 
 ```mermaid
 flowchart LR
-    subgraph A["家族 A · 统筹与核心方案"]
-        A1["统筹调度 + 核心高敏逻辑"]
-        A2["反向审核家族 B / C"]
+    subgraph A["Family A · Orchestration & Core Design"]
+        A1["Orchestration + High-Sensitivity Core Logic"]
+        A2["Counter-Reviews Family B / C"]
     end
-    subgraph B["家族 B · 高频吞吐执行"]
-        B1["只读检索 · 整理 · 批量脚本"]
-        B2["按冻结框架并行开发"]
+    subgraph B["Family B · High-Throughput Execution"]
+        B1["Read-Only Exploration · Scribe · Batch Scripts"]
+        B2["Parallel Implementation Under Frozen Spec"]
     end
-    subgraph C["家族 C · 独立把关与重算"]
-        C1["三时刻 ①②③ 异构审核"]
-        C2["关键指标独立重算 + 二审"]
+    subgraph C["Family C · Independent Audit & Recalculation"]
+        C1["Moments 1, 2, 3 Cross-Family Review"]
+        C2["Independent Recalculation + 2nd-Line Arbiter"]
     end
 
-    A -->|"编排派发任务"| B
-    A -->|"核心改动送审"| C
-    B -->|"批处理产出送审"| C
-    B -->|"框架产出送审"| A
-    C -->|"独立重算方案反审"| A
+    A -->|"Dispatch DAG Tasks"| B
+    A -->|"Submit Core Edits"| C
+    B -->|"Submit Batch Outputs"| C
+    B -->|"Submit Framework Edits"| A
+    C -->|"Submit Independent Recalc"| A
 ```
 
-- **全向交叉把关**：每个节点强制登记真实制作家族，A 做交 C 审、B 做交 A 或 C 审、C 做交 A 反审，彻底杜绝单供应商盲区。
-- **有限三审终裁边界**：仅当「两家高阶审核模型对同一产物版本给出明确冲突结论」且「第三家完全零参与该产物制作」时，允许触发唯一 1 次三审终裁；无合格中立方或仍存疑即交人工。
+- **Omnidirectional Cross-Verification**: Every node records its true `producer_family`. Family A's output is audited by C, Family B's output is audited by A or C, and Family C's independent scripts are counter-reviewed by A, eliminating single-vendor blind spots.
+- **Limited 3rd-Line Tie-Breaker Boundary**: A single 3rd-line arbitration ruling is permitted only when two high-tier reviewers issue explicitly conflicting verdicts on the exact same artifact version AND the third family had zero participation in producing that artifact. If no neutral third family exists or ambiguity persists, escalate immediately to a human decision maker.
 
-## 2. 模式 B：双家协同（Dual-Family Joint · 主力推荐）
+## 2. Mode B: Dual-Family Joint (Recommended Default)
 
-- **执行家族**承担第 1 层统筹、第 3 层主力开发、大活架构规划、轻量只读检索整理与受控并行。
-- **把关家族**专注第 4 层高价值把关：
-  - **普通小活免跨家**：`changed_files <= 10` 且 `changed_lines <= 600` 且不动核心口径，执行家族自检直通闭环。
-  - **大活与核心口径前后双关**：时刻 ① 审计划拿 `PASS` → 实施 → 时刻 ③ 验成果并按冻结口径独立重算关键指标拿 `PASS`。
-  - **双向互审**：当把关家族直接编写独立重算脚本或备选方案时，反向交由执行家族新开只读会话复核。
-  - **疑难二审**：由非制作方最高推理上限担任（常规为把关家族），每原任务限 1 次，超时换窗不重置。
+- **Execution Family** handles Layer 1 orchestration, Layer 3 primary development, large-task architectural planning, lightweight read-only exploration/scribing, and bounded parallel execution.
+- **Verifier Family** focuses exclusively on Layer 4 high-leverage verification:
+  - **Small-Task Fast Track**: When `changed_files <= 10`, `changed_lines <= 600`, and `touches_core_logic == false`, the Execution Family self-verifies and closes without cross-family overhead.
+  - **Front & Back Dual Gates for Large or Core Work**: Moment 1 plan review `PASS` -> implementation -> Moment 3 delivery audit plus independent recalculation under frozen specs `PASS`.
+  - **Bidirectional Counter-Review**: Whenever the Verifier Family directly writes an independent recalculation script or reference implementation, a fresh read-only session of the Execution Family counter-reviews it.
+  - **2nd-Line Arbitration**: Handled by the non-producer family at its maximum reasoning tier (typically the Verifier Family), strictly capped at 1 use per original task and never reset across timeouts or window switches.
 
-## 3. 模式 C：单家独立（Single-Family Standalone · 低门槛 / 保底）
+## 3. Mode C: Single-Family Standalone (Low-Barrier Entry / Failover Floor)
 
-1. **家族内三档位映射**：均衡高推理档作主力与并行单元、最高推理档作大活规划与二审、高速轻量档作只读检索/调研/整理与路由替补。
-2. **零历史隔离审核**：审核员必须在全新只读会话中启动，严禁共享主窗口历史，完整保留金鱼禁传、先复述再挑错与 6 字段回执。
-3. **显式防漏标记**：凡涉及核心业务逻辑与关键数值的交付物，回执与状态卡一律标注 **`[待跨家复核]`**，纳入待补审清单；一旦接入外部异构模型，优先回补高敏条目。
+1. **Intra-Family Three-Tier Mapping**: Balanced high-reasoning tier for Primary Executor and parallel workers; maximum reasoning tier for large-task Strategist and 2nd-line Arbiter; fast lightweight tier for Explorer, Researcher, Scribe, and router fallback.
+2. **Zero-History Isolated Review**: Reviewers must launch in brand-new read-only sessions with zero shared main-window chat history, fully preserving Goldfish Isolation, Paraphrase-First checks, and the 6-field formal receipt.
+3. **Explicit Pending-Audit Tagging**: Any deliverable touching core business logic or key quantitative metrics must carry **`[PENDING_CROSS_FAMILY_REVIEW]`** (`pending_cross_family_review: true`) on its receipt and status card, placing it in a backfill audit queue whenever a second model family becomes available.

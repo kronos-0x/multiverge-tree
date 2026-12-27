@@ -1,8 +1,10 @@
 # Contributing to Multiverge Tree
 
-欢迎通过 Issue 或 Pull Request 完善架构规范、补充边界测试基线或优化机读 Schema。
+Issues and Pull Requests are welcome for improving the architecture specification, expanding boundary test baselines, or refining the machine-readable JSON Schemas.
 
-## 提交规范
-1. **保持厂商中立**：本仓库为纯架构与契约规范库，提交内容请使用通用角色位，勿硬编码特定供应商模型型号或私有脚本路径。
-2. **契约同步**：修改任何协议字段时，请同步更新 `schemas/*.schema.json`、`docs/` 对应章节与 `templates/`。
-3. **验收基准**：新增流程门禁或降级路径时，请同步在 `templates/acceptance-checklist.json` 补充可验证的边界测试项。
+## Submission Guidelines
+
+1. **Stay strictly vendor-neutral**: This repository is a pure architecture and contract specification. Use generic capability roles and never hardcode specific model vendor product names, unreleased model codenames, or private local script paths.
+2. **Keep contracts in sync**: Whenever you change any protocol field, update `schemas/*.schema.json`, the corresponding sections in `docs/` (and `docs/zh-CN/`), and `templates/` together.
+3. **Update acceptance baselines**: Whenever you add a workflow gate or failover path, add a verifiable boundary test item to `templates/acceptance-checklist.json`.
+4. **Verify locally before submitting**: Ensure all JSON Schemas parse cleanly, all SVG files are valid XML without text overflow, and the CI checks in `.github/workflows/validate.yml` pass.

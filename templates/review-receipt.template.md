@@ -1,16 +1,16 @@
-### 1. 先复述目标、口径与前提（2 到 3 句话）
-<审核员用自己的语言复述本次改动目标、业务口径与前置假设；若材料不清直接判 CHANGES 或 UNSURE>
+### 1. Paraphrase Goal, Spec, and Assumptions (2 to 3 Sentences)
+<Restate the change objective, business specification, and key assumptions in your own words; if the package is ambiguous, return CHANGES or UNSURE immediately>
 
-### 2. 四维审查意见（按 Blocker / Major / Nit 分级）
-- **Blocker（必改）**：<无 或 逐条列出位置与客观证据>
-- **Major（应改）**：<无 或 逐条列出位置与客观证据>
-- **Nit（微瑕，默认不改）**：<无 或 选填>
+### 2. Four-Dimension Review Findings (Blocker / Major / Nit)
+- **Blocker (Must Fix)**: <None, or list exact locations with verifiable objective evidence>
+- **Major (Should Fix)**: <None, or list exact locations with verifiable objective evidence>
+- **Nit (Optional Polish, Skip by Default)**: <None, or optional notes>
 
-### 3. 正式审核回执（必填 6 字段）
-任务：<Task ID 与任务简述>
-阶段：<① 审计划 | ② 排错 | ③ 复核改动>
-实际模型家族：<执行本次审核的真实模型家族名称>
-材料与产物版本：<材料包精确文件名 + 产物 SHA-256 或差异指纹>
-检查结果：<已核验的客观检查项与独立重算比对摘要>
-结论：<PASS | CHANGES | UNSURE>
-跨家复核标记：<已跨家复核 | [待跨家复核]（单家或降级签收核心产物必填）>
+### 3. Formal Review Receipt (6 Mandatory Human-Readable Fields)
+Task: <Task ID and short summary>
+Stage: <Stage 1 Plan Review | Stage 2 Debug | Stage 3 Delivery Audit>
+Actual Model Family: <True model family name executing this review>
+Package & Artifact Version: <Exact handoff filename + artifact SHA-256 or diff fingerprint>
+Checks Summary: <Verified itemized checks and independent recalculation comparison>
+Verdict: <PASS | CHANGES | UNSURE>
+Cross-Family Tag: <CROSS_FAMILY_VERIFIED | [PENDING_CROSS_FAMILY_REVIEW] (mandatory for core deliverables signed off in Single-Family or degraded mode)>

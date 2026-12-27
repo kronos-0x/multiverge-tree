@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiverge Tree 多智能体协同架构（三家 / 双家 / 单家）</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--border:#30363d;
+  --text:#c9d1d9;--hi:#e6edf3;--dim:#7d8590;
+  --exec:#ffa657;--ver:#b392f0;--rev:#e3b341;--bl:#79b8ff;
+  --rt:#7ee787;--pk:#f778ba;--core:#56d4c8;--rd:#ff7b72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#11161d;color:var(--text);font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.6}
+.wrap{max-width:860px;margin:18px auto 40px;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tab{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
+.tab:hover{border-color:#58a6ff;color:var(--hi)}
+.tab.on{background:#1f2a38;color:var(--hi);border-color:var(--bl);font-weight:600}
+.ctl{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--dim)}
+.ctl label{cursor:pointer;display:flex;gap:5px;align-items:center;user-select:none}
+.desc{margin:0 0 10px;color:var(--dim);font-size:13px;line-height:1.55}
+.svgwrap{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:0 12px 32px rgba(5,10,18,.45)}
+svg.tree{display:block;width:100%;height:auto}
+.pane{display:none}.pane.on{display:block}
+.node{cursor:pointer}
+.node:hover{filter:brightness(1.09)}
+body.anim svg.tree .dotpulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+body.anim svg.tree .blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+body.anim svg.tree .bar{transform-box:fill-box;transform-origin:left center;animation:growx 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.anim svg.tree .flow{stroke-dasharray:5 4;animation:dash 1.8s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.drawer{position:sticky;bottom:10px;z-index:20;margin-top:10px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 15px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.badge{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px;background:#1f2a38;color:var(--bl);border:1px solid #304766}
+.drawer h3{margin:0 0 4px;font-size:13.5px;color:var(--hi)}
+.drawer p{margin:0;font-size:12.5px;color:var(--text);line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
+.card h4{margin:0 0 8px;font-size:13.5px;color:var(--hi)}
+.card ul{margin:0;padding-left:18px;font-size:12.5px}
+.card li{margin:5px 0}
+.card code{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;background:#0d1117;padding:1px 5px;border-radius:4px;color:var(--exec)}
+.cmdbox{margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:11.5px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.cmdhead{font-family:-apple-system,'PingFang SC',sans-serif;font-size:12px;color:var(--dim);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.copybtn{background:var(--panel);color:var(--bl);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:11.5px;cursor:pointer}
+.copybtn:hover{border-color:var(--bl)}
+.tblwrap{margin-top:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:#131820;color:var(--dim);font-size:12px}
+tr:last-child td{border-bottom:none}
+.mono{font-family:'SF Mono',Menlo,Consolas,monospace}
+</style>
+</head>
+<body class="anim">
+<div class="wrap">
+  <div class="top">
+    <button class="tab on" data-key="dual">双家协同（主力推荐）</button>
+    <button class="tab" data-key="tri">三家联合（最高严谨）</button>
+    <button class="tab" data-key="single">单家独立（降级保底）</button>
+    <button class="tab" data-key="spec">AI 接入协议与 12 项验收</button>
+    <div class="ctl"><a class="tab" href="../index.html" style="text-decoration:none;padding:4px 10px;font-size:12px">English</a><label><input type="checkbox" id="anim" checked> 动画</label></div>
+  </div>
+
+  <!-- TAB 1: DUAL -->
+  <section class="pane on" id="pane-dual">
+    <p class="desc">双家协同（主力推荐）：执行家族负责统筹、开发、检索与普通小活直通；把关家族负责大活与核心逻辑的前后两道关（时刻 ① 审计划 + 时刻 ③ 验成果重算）、时刻 ② 同错排错与最高档二审。点击终端图内任意区块查看细则。</p>
+    <div class="svgwrap">
+<svg class="tree" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1920" xml:space="preserve">
+  <defs>
+    <style>
+    text{font-family:'SF Mono',Menlo,Consolas,'PingFang SC','Microsoft YaHei',monospace;font-size:11px;fill:#c9d1d9}
+    .dim{fill:#7d8590}.faint{fill:#565f6b}.hi{fill:#e6edf3}
+    .b{font-weight:700}.c{text-anchor:middle}.e{text-anchor:end}
+    .h{font-size:12.5px}.s{font-size:10px}.l{font-size:10.5px}.big{font-size:13.5px}
+    .core{fill:#56d4c8}.exec{fill:#ffa657}.ver{fill:#b392f0}.rt{fill:#7ee787}.rev{fill:#e3b341}.pk{fill:#f778ba}.bl{fill:#79b8ff}.rd{fill:#ff7b72}
+</style>
+    <marker id="d-arr" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
+    <marker id="d-arrs" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
+    <marker id="d-arrc" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#56d4c8"/></marker>
+    <marker id="d-arrg" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ffa657"/></marker>
+    <marker id="d-arrx" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b392f0"/></marker>
+    <marker id="d-arry" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#e3b341"/></marker>
+    <marker id="d-arrk" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f778ba"/></marker>
+    <marker id="d-arrj" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7ee787"/></marker>
+    <marker id="d-arrb" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#79b8ff"/></marker>
+    <marker id="d-arrw" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#8b949e"/></marker>
+  </defs>
+  <!-- macOS terminal chrome -->
+  <rect width="660" height="1920" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M10,0 H650 A10,10 0 0 1 660,10 V26 H0 V10 A10,10 0 0 1 10,0 Z" fill="#161b22"/>
+  <line x1="0" y1="26" x2="660" y2="26" stroke="#30363d"/>
+  <circle cx="16" cy="13" r="5" fill="#ff5f57"/><circle cx="32" cy="13" r="5" fill="#febc2e"/><circle cx="48" cy="13" r="5" fill="#28c840"/>
+  <text x="330" y="17" class="c s faint">~/multiverge-tree · zsh · dual-family-joint</text>
+
+  <!-- Header + Legend -->
+  <text x="330" y="52" class="c h">
+    <tspan class="bl b">MULTIVERGE TREE</tspan><tspan class="hi b"> 双家协同</tspan>
+    <tspan class="faint"> · </tspan>
+    <tspan class="exec b">执行家族</tspan><tspan class="hi"> 统筹与干活</tspan>
+    <tspan class="faint"> · </tspan>
+    <tspan class="ver b">把关家族</tspan><tspan class="hi"> 独立审核重算</tspan>
+  </text>
+  <line x1="16" y1="64" x2="644" y2="64" stroke="#30363d"/>
+  <rect x="18" y="78" width="8" height="8" fill="#ffa657"/><text x="32" y="86" class="l dim">执行家族 · 统筹与开发</text>
+  <rect x="190" y="78" width="8" height="8" fill="#b392f0"/><text x="204" y="86" class="l dim">把关家族 · 审核与重算</text>
+  <rect x="386" y="78" width="8" height="8" fill="#79b8ff"/><text x="400" y="86" class="l dim">编排层 · DAG 派活</text>
+  <rect x="518" y="78" width="8" height="8" fill="#56d4c8"/><text x="532" y="86" class="l dim">可选 · 专项创作池</text>
+
+  <rect x="18" y="96" width="8" height="8" fill="#7ee787"/><text x="32" y="104" class="l dim">轻量路由 · 7/5 分治</text>
+  <rect x="190" y="96" width="8" height="8" fill="#f778ba"/><text x="204" y="104" class="l dim">整理员 · 脱敏交接</text>
+  <rect x="386" y="96" width="8" height="8" fill="#e3b341"/><text x="400" y="104" class="l dim">三时刻 ①②③</text>
+  <rect x="518" y="96" width="8" height="8" fill="#e6edf3"/><text x="532" y="104" class="l dim">决策者 · 拍板</text>
+
+  <!-- Layer Bands -->
+  <rect x="16" y="194" width="628" height="122" fill="#10151c"/>
+  <rect x="16" y="882" width="628" height="328" fill="#10151c"/>
+  <rect x="16" y="118" width="32" height="1414" fill="#161b22"/>
+  <rect x="16" y="118" width="3" height="76" fill="#8b949e"/>
+  <rect x="16" y="194" width="3" height="122" fill="#ffa657"/>
+  <rect x="16" y="316" width="3" height="566" fill="#79b8ff"/>
+  <rect x="16" y="882" width="3" height="110" fill="#ffa657"/>
+  <rect x="16" y="992" width="3" height="110" fill="#b392f0"/>
+  <rect x="16" y="1102" width="3" height="108" fill="#56d4c8"/>
+  <rect x="16" y="1210" width="3" height="322" fill="#e3b341"/>
+  <line x1="48" y1="118" x2="48" y2="1532" stroke="#30363d"/>
+  <line x1="16" y1="194" x2="644" y2="194" stroke="#30363d"/>
+  <line x1="16" y1="316" x2="644" y2="316" stroke="#30363d"/>
+  <line x1="16" y1="882" x2="644" y2="882" stroke="#30363d"/>
+  <line x1="16" y1="1210" x2="644" y2="1210" stroke="#30363d"/>
+  <rect x="16" y="118" width="628" height="1414" fill="none" stroke="#30363d"/>
+
+  <!-- Left vertical layer labels -->
+  <text x="33" y="138" class="c l b hi">层 0</text>
+  <text x="33" y="158" class="c">决</text><text x="33" y="173" class="c">策</text>
+  <text x="33" y="216" class="c l b exec">层 1</text>
+  <text x="33" y="238" class="c">统</text><text x="33" y="253" class="c">筹</text><text x="33" y="268" class="c">层</text>
+  <text x="33" y="336" class="c l b bl">层 2</text>
+  <text x="33" y="355" class="c s bl">DAG</text>
+  <text x="33" y="374" class="c">编</text><text x="33" y="389" class="c">排</text><text x="33" y="404" class="c">层</text>
+  <text x="33" y="902" class="c l b hi">层 3</text>
+  <text x="33" y="924" class="c">执</text><text x="33" y="939" class="c">行</text><text x="33" y="954" class="c">窗</text><text x="33" y="969" class="c">口</text>
+  <text x="33" y="1232" class="c l b rev">层 4</text>
+  <text x="33" y="1254" class="c">跨</text><text x="33" y="1269" class="c">家</text><text x="33" y="1284" class="c">把</text><text x="33" y="1299" class="c">关</text>
+
+  <!-- LAYER 0 -->
+  <g class="node" data-info="owner">
+    <rect x="66" y="130" width="212" height="44" fill="#0d1117" stroke="#8b949e" stroke-width="1.2"/>
+    <text x="78" y="148" class="b hi h">决策者（人）</text>
+    <text x="78" y="166">定目标拍板 · 需求未定先追问</text>
+  </g>
+  <g class="node" data-info="items">
+    <rect x="292" y="130" width="306" height="44" fill="#0d1117" stroke="#388bfd" stroke-width="1.2"/>
+    <text x="304" y="148" class="b bl h">任务与验收面板</text>
+    <text x="304" y="166">要拍板的事挂</text>
+    <rect x="378" y="156" width="74" height="14" rx="3" fill="#2d2410" stroke="#d29922"/>
+    <text x="415" y="167" class="c s b rev">待人工拍板</text>
+    <text x="460" y="167" class="s rt">只认当前版 PASS</text>
+  </g>
+  <line x1="112" y1="174" x2="112" y2="204" stroke="#8b949e" marker-end="url(#d-arrw)"/>
+  <text x="120" y="189" class="s dim">下达目标</text>
+  <line x1="538" y1="206" x2="538" y2="176" stroke="#7ee787" class="flow" marker-end="url(#d-arrj)"/>
+  <text x="546" y="189" class="s rt">回流汇报</text>
+
+  <!-- LAYER 1 -->
+  <g class="node" data-info="stewards">
+    <rect x="66" y="206" width="532" height="94" fill="#0d1117" stroke="#ffa657" stroke-width="1.2"/>
+    <circle cx="79" cy="222" r="3.5" fill="#ffa657" class="dotpulse"/>
+    <text x="89" y="226" class="h"><tspan class="b exec">分层统筹层 · 执行家族（均衡高推理档）</tspan><tspan class="s exec">  [两层记忆隔离]</tspan></text>
+    <rect x="78" y="236" width="54" height="18" fill="#281d10" stroke="#ffa657"/><text x="105" y="249" class="c b exec">总控</text>
+    <rect x="137" y="236" width="54" height="18" fill="#281d10" stroke="#ffa657"/><text x="164" y="249" class="c b exec">项目总管</text>
+    <rect x="196" y="236" width="46" height="18" fill="none" stroke="#9e6a32"/><text x="219" y="249" class="c exec">专项 A</text>
+    <rect x="247" y="236" width="46" height="18" fill="none" stroke="#9e6a32"/><text x="270" y="249" class="c exec">专项 B</text>
+    <rect x="298" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="320" y="249" class="c">规则</text>
+    <rect x="347" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="369" y="249" class="c">记忆</text>
+    <rect x="396" y="236" width="44" height="18" fill="none" stroke="#2f8f87"/><text x="418" y="249" class="c core">创作</text>
+    <rect x="445" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="467" y="249" class="c">资源</text>
+    <rect x="494" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="516" y="249" class="c">情报</text>
+    <text x="78" y="272" class="hi">顶层通用角色共享核心规矩；专项代理独立隔离状态卡，只统筹不下场写代码</text>
+    <text x="78" y="290" class="s dim">共识前禁写锁：需求开放或口径未定先追问拍板 · 局部改动不顺手改坏已定结论</text>
+  </g>
+  <line x1="148" y1="300" x2="148" y2="326" stroke="#79b8ff" marker-end="url(#d-arrb)"/>
+  <text x="156" y="314" class="s bl">先读懂再计划</text>
+
+  <!-- LAYER 2: DRAFT + ROUTER + ORCHESTRATOR -->
+  <g class="node" data-info="draft">
+    <rect x="66" y="328" width="532" height="44" fill="#0d1117" stroke="#db6d28" stroke-width="1.2"/>
+    <text x="78" y="346" class="b exec h">计划草案与规模分流</text>
+    <text x="216" y="346" class="hi">范围 · 估行数 · 风险 · 回滚 · 验收</text>
+    <text x="588" y="346" class="e s dim">实施中按 diff 重算</text>
+    <text x="78" y="364" class="s"><tspan class="rt">普通小活</tspan><tspan class="dim">（≤10 文件 ≤600 行，不动核心口径）免跨家 · </tspan><tspan class="ver">大活与核心逻辑</tspan><tspan class="dim">强制进时刻 ① 审计划</tspan></text>
+  </g>
+  <line x1="148" y1="372" x2="148" y2="394" stroke="#7ee787" marker-end="url(#d-arrj)"/>
+  <text x="156" y="387" class="s rt">传白名单问路由</text>
+
+  <g class="node" data-info="router">
+    <rect x="66" y="396" width="532" height="262" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
+    <text x="78" y="416" class="b rt h">轻量路由层 · 岔路口分流（7 项模型建议 · 5 项本地程序硬判）</text>
+    <text x="588" y="416" class="e s dim">置信度示例</text>
+
+    <text x="78" y="438">要不要先问决策者</text>
+    <rect x="206" y="429" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="429" width="103.4" height="10" fill="#56d364"/>
+    <text x="324" y="438" class="hi">0.94</text><text x="362" y="438" class="rt">不用问 → 继续</text>
+    <text x="588" y="438" class="e s faint">开工前</text>
+
+    <text x="78" y="456">大活还是小活</text>
+    <rect x="206" y="447" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="447" width="102.3" height="10" fill="#56d364"/>
+    <text x="324" y="456" class="hi">0.93</text><text x="362" y="456" class="rt">大活 → 过时刻 ① 审计划</text>
+    <text x="588" y="456" class="e s faint">开工前</text>
+
+    <text x="78" y="474">能不能拆开并行</text>
+    <rect x="206" y="465" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="465" width="101.2" height="10" fill="#56d364"/>
+    <text x="324" y="474" class="hi">0.92</text><text x="362" y="474" class="rt">能 → 数据准备与设计并行</text>
+    <text x="588" y="474" class="e s faint">开工前</text>
+
+    <text x="78" y="492">建议交给哪个角色</text>
+    <rect x="206" y="483" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="483" width="105.6" height="10" fill="#56d364"/>
+    <text x="324" y="492" class="hi">0.96</text><text x="362" y="492" class="exec">执行家族主干活窗</text>
+    <text x="588" y="492" class="e s faint">派活时</text>
+    <text x="206" y="507" class="s"><tspan class="dim">干活 </tspan><tspan class="exec">执行家族</tspan><tspan class="dim"> · 把关/重算 </tspan><tspan class="ver">把关家族</tspan><tspan class="dim"> · 创作外挂 </tspan><tspan class="core">专项池</tspan></text>
+
+    <text x="78" y="526">建议用多大推理档</text>
+    <rect x="206" y="517" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="517" width="94.6" height="10" fill="#56d364" fill-opacity=".45"/>
+    <text x="324" y="526" class="hi">0.86</text><text x="362" y="526" class="hi">拿不准 → 退回主力定</text>
+    <text x="588" y="526" class="e s faint">派活时</text>
+
+    <line x1="78" y1="538" x2="588" y2="538" stroke="#30363d" stroke-dasharray="2 3"/>
+    <text x="78" y="556"><tspan class="hi">资源余量</tspan><tspan class="s dim">（资源统筹带时间戳上报，缺则标未知）</tspan></text>
+    <text x="588" y="556" class="e s rt">路由只建议顺序，不越权</text>
+    <text x="78" y="574" class="s exec">执行家族</text><rect x="136" y="566" width="52" height="9" fill="#21262d"/><rect class="bar" x="136" y="566" width="49" height="9" fill="#ffa657"/><text x="194" y="574" class="s hi">94%</text>
+    <text x="236" y="574" class="s ver">把关家族</text><rect x="294" y="566" width="52" height="9" fill="#21262d"/><rect class="bar" x="294" y="566" width="47" height="9" fill="#b392f0"/><text x="352" y="574" class="s hi">90%</text>
+    <text x="394" y="574" class="s core">专项创作池</text><rect x="462" y="566" width="52" height="9" fill="#21262d"/><rect class="bar" x="462" y="566" width="52" height="9" fill="#56d4c8"/><text x="520" y="574" class="s hi">100%</text>
+    <text x="78" y="592" class="s dim">另 2 项建议：执行中卡死预警（仅提示不重启）/ 收尾经验候选 · 6 并发槽 · 留 ≥25% 内存</text>
+
+    <line x1="78" y1="602" x2="588" y2="602" stroke="#30363d" stroke-dasharray="2 3"/>
+    <text x="78" y="620" class="dim"><tspan class="rt">有把握</tspan> ≥0.90 → 执行</text>
+    <text x="220" y="620" class="dim"><tspan class="hi">本地程序硬判</tspan>：检查/同错/核心口径/升级/换窗</text>
+    <text x="588" y="620" class="e dim">&lt;0.90 → 退回主力</text>
+    <text x="78" y="641" class="s dim">仅发白名单计数、布尔值与 ≤300 字脱敏摘要，绝不发源码/报错</text>
+    <rect x="404" y="628" width="184" height="18" rx="3" fill="none" stroke="#ffa657" stroke-dasharray="3 3" stroke-opacity=".8"/>
+    <text x="496" y="641" class="c s exec">路由故障 → 只读轻量档替补 1 次</text>
+  </g>
+  <line x1="148" y1="658" x2="148" y2="678" stroke="#79b8ff" marker-end="url(#d-arrb)"/>
+  <text x="156" y="672" class="s bl">建依赖图</text>
+
+  <g class="node" data-info="dag">
+    <rect x="66" y="680" width="532" height="188" fill="#0d1117" stroke="#388bfd" stroke-width="1.2"/>
+    <text x="78" y="700" class="h"><tspan class="b bl">任务编排层</tspan><tspan class="s dim">  DAG 依赖图 · 单写者锁 · 幂等恢复</tspan></text>
+    <text x="78" y="722">① 建立运行实例与隔离工作区</text>
+    <text x="78" y="740">② 声明先后依赖（支持无冲突节点并行）</text>
+    <text x="78" y="760" class="s dim">框色 = 负责家族 · 虚线 = 等前置 PASS</text>
+
+    <!-- inline DAG mini-graph -->
+    <text x="456" y="712" class="c s dim">执行与审核依赖示例</text>
+    <rect x="342" y="716" width="38" height="16" fill="#ffa657" fill-opacity=".16" stroke="#db6d28"/><text x="361" y="728" class="c s exec">写计划</text>
+    <rect x="392" y="716" width="42" height="16" fill="#b392f0" fill-opacity=".16" stroke="#8a63d2"/><text x="413" y="728" class="c s ver">时刻①</text>
+    <rect x="446" y="716" width="38" height="16" fill="#0d1117" stroke="#ffa657"/><text x="465" y="728" class="c s exec">清/建</text>
+    <rect x="496" y="716" width="42" height="16" fill="#0d1117" stroke="#8a63d2" stroke-dasharray="2 2"/><text x="517" y="728" class="c s ver">时刻③</text>
+    <rect x="446" y="744" width="46" height="16" fill="#0d1117" stroke="#ffa657"/><text x="469" y="756" class="c s exec">逻辑设计</text>
+    <line x1="380" y1="724" x2="391" y2="724" stroke="#7d8590" marker-end="url(#d-arrs)"/>
+    <line x1="434" y1="724" x2="445" y2="724" stroke="#7d8590" marker-end="url(#d-arrs)"/>
+    <line x1="484" y1="724" x2="495" y2="724" stroke="#7d8590" marker-end="url(#d-arrs)"/>
+    <line x1="434" y1="730" x2="445" y2="750" stroke="#7d8590" marker-end="url(#d-arrs)"/>
+    <line x1="492" y1="750" x2="504" y2="733" stroke="#7d8590" marker-end="url(#d-arrs)"/>
+    <text x="440" y="756" class="e s dim">可并行</text>
+
+    <text x="78" y="784">③ <tspan class="hi">编排不盲跑</tspan>：统筹核验前置产物与 <tspan class="rt">PASS</tspan> 后，显式启动下游执行单元</text>
+    <text x="78" y="805">④ 需要决策拍板：挂起当前节点 → 验收面板标</text>
+    <rect x="332" y="795" width="74" height="14" rx="3" fill="#2d2410" stroke="#d29922"/>
+    <text x="369" y="806" class="c s b rev">待人工拍板</text>
+    <text x="78" y="832" class="s dim">派发后核对结构化状态 · 结果不明先查终态再幂等恢复</text>
+    <text x="78" y="850" class="s dim">确认旧进程已停且失败才重建重试 · 同一份产物绝不并发写两次</text>
+  </g>
+
+  <!-- 2 -> 3 trunk + quick channel -->
+  <line x1="332" y1="868" x2="332" y2="956" stroke="#484f58"/>
+  <line x1="556" y1="868" x2="556" y2="890" stroke="#b392f0" stroke-width="1" stroke-dasharray="2 3" marker-end="url(#d-arrx)"/>
+
+  <!-- LAYER 3 -->
+  <g class="node" data-info="quick">
+    <rect x="348" y="892" width="250" height="52" fill="#0d1117" stroke="#8a63d2" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="358" y="908" class="s"><tspan class="b ver">轻量只读快问通道</tspan><tspan class="dim"> · 短判断不开窗</tspan></text>
+    <text x="358" y="923" class="s"><tspan class="ver">把关家族只读无状态调用</tspan><tspan class="dim">（限定目录与超时）</tspan></text>
+    <text x="358" y="938" class="s dim">仅传脱敏问题 · 只给意见，不能代替正式回执</text>
+  </g>
+  <text x="148" y="948" class="s dim">按依赖逐个拉起隔离执行窗</text>
+  <line x1="150" y1="956" x2="516" y2="956" stroke="#484f58"/>
+  <line x1="150" y1="956" x2="150" y2="968" stroke="#ffa657" marker-end="url(#d-arrg)"/>
+  <line x1="332" y1="956" x2="332" y2="968" stroke="#b392f0" marker-end="url(#d-arrx)"/>
+  <line x1="516" y1="956" x2="516" y2="968" stroke="#56d4c8" stroke-dasharray="3 2" marker-end="url(#d-arrc)"/>
+
+  <!-- Col 1: Exec Window -->
+  <g class="node" data-info="exec-win">
+    <rect x="66" y="970" width="170" height="16" fill="#161b22"/>
+    <line x1="66" y1="986" x2="236" y2="986" stroke="#30363d"/>
+    <circle cx="75" cy="978" r="2.5" fill="#ff5f57"/><circle cx="84" cy="978" r="2.5" fill="#febc2e"/><circle cx="93" cy="978" r="2.5" fill="#28c840"/>
+    <text x="102" y="982" class="s faint">worker · 执行家族</text>
+    <rect x="66" y="970" width="170" height="184" fill="none" stroke="#db6d28" stroke-width="1.3"/>
+    <text x="76" y="1004" class="b exec h">执行家族主干活窗</text><text x="228" y="1004" class="e s exec">主力</text>
+    <text x="76" y="1020"><tspan class="exec">均衡主力</tspan><tspan class="s dim"> · 轻量检索 · 规划</tspan></text>
+    <text x="76" y="1036" class="dim">档位</text>
+    <rect x="104" y="1027" width="5" height="9" fill="#ffa657"/><rect x="111" y="1027" width="5" height="9" fill="#ffa657"/><rect x="118" y="1027" width="5" height="9" fill="#ffa657"/><rect x="125" y="1027" width="5" height="9" fill="#ffa657"/><rect x="132" y="1027" width="5" height="9" fill="#30363d"/>
+    <text x="142" y="1036" class="s exec">高推理 · 大活规划</text>
+    <text x="76" y="1058" class="hi">读懂任务、写计划草案、</text>
+    <text x="76" y="1074" class="hi">编码、清洗、批处理自检；</text>
+    <text x="76" y="1090" class="rt">普通小活免跨家直通交付</text>
+    <rect x="76" y="1102" width="150" height="40" fill="none" stroke="#db6d28" stroke-dasharray="3 3"/>
+    <text x="84" y="1117" class="s"><tspan class="dim">内含 </tspan><tspan class="hi">检索 / 调研 / 整理员</tspan></text>
+    <text x="84" y="1133" class="s dim">重批次一窗一结 · 30 万换窗</text>
+  </g>
+
+  <!-- Col 2: Verifier Window -->
+  <g class="node" data-info="ver-win">
+    <rect x="247" y="970" width="170" height="16" fill="#161b22"/>
+    <line x1="247" y1="986" x2="417" y2="986" stroke="#30363d"/>
+    <circle cx="256" cy="978" r="2.5" fill="#ff5f57"/><circle cx="265" cy="978" r="2.5" fill="#febc2e"/><circle cx="274" cy="978" r="2.5" fill="#28c840"/>
+    <text x="283" y="982" class="s faint">worker · 把关家族</text>
+    <rect x="247" y="970" width="170" height="184" fill="none" stroke="#8a63d2" stroke-width="1.3"/>
+    <text x="257" y="1004" class="b ver h">把关家族验证窗</text><text x="409" y="1004" class="e s ver">把关</text>
+    <text x="257" y="1020" class="ver">严谨审计档 / 最高仲裁档</text>
+    <text x="257" y="1036" class="dim">档位</text>
+    <rect x="285" y="1027" width="5" height="9" fill="#b392f0"/><rect x="292" y="1027" width="5" height="9" fill="#b392f0"/><rect x="299" y="1027" width="5" height="9" fill="#b392f0"/><rect x="306" y="1027" width="5" height="9" fill="#b392f0"/><rect x="313" y="1027" width="5" height="9" fill="#b392f0"/>
+    <text x="323" y="1036" class="s ver">高档（二审拉满）</text>
+    <text x="257" y="1058" class="hi">大活时刻 ① 审计划、</text>
+    <text x="257" y="1074" class="hi">时刻 ③ 验成果与独立重算、</text>
+    <text x="257" y="1090" class="hi">疑难排错二审与对照方案</text>
+    <rect x="257" y="1102" width="150" height="40" fill="none" stroke="#8a63d2" stroke-dasharray="3 3"/>
+    <text x="265" y="1117" class="s"><tspan class="dim">严格 </tspan><tspan class="hi">只读 + 零主历史</tspan></text>
+    <text x="265" y="1133" class="s ver">不向下递归派审 · 防偏见</text>
+  </g>
+
+  <!-- Col 3: Optional Creative Pool -->
+  <g class="node" data-info="creative-win">
+    <rect x="428" y="970" width="170" height="16" fill="#161b22"/>
+    <line x1="428" y1="986" x2="598" y2="986" stroke="#30363d"/>
+    <circle cx="437" cy="978" r="2.5" fill="#ff5f57"/><circle cx="446" cy="978" r="2.5" fill="#febc2e"/><circle cx="455" cy="978" r="2.5" fill="#28c840"/>
+    <text x="464" y="982" class="s faint">optional · 专项池</text>
+    <rect x="428" y="970" width="170" height="184" fill="none" stroke="#2f8f87" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="438" y="1004" class="b core h">专项创作池（可选）</text><text x="590" y="1004" class="e s core">解耦</text>
+    <text x="438" y="1020" class="core">长文撰写 / 复杂视觉出图</text>
+    <text x="438" y="1036" class="dim">定位</text>
+    <text x="468" y="1036" class="core">与核心研发彻底隔离</text>
+    <text x="438" y="1058" class="hi">仅负责内容与视觉产出：</text>
+    <text x="438" y="1074" class="core">长文档撰写、文案润色、</text>
+    <text x="438" y="1090" class="core">复杂图表代码与排版</text>
+    <rect x="438" y="1102" width="150" height="40" fill="#1c1416" stroke="#ff7b72" stroke-opacity=".7"/>
+    <text x="446" y="1117" class="s hi">不混入核心代码研发</text>
+    <text x="446" y="1133" class="s dim">由执行主力负责落盘验证</text>
+  </g>
+
+  <!-- Handback strip -->
+  <line x1="150" y1="1154" x2="150" y2="1166" stroke="#484f58"/>
+  <line x1="332" y1="1154" x2="332" y2="1166" stroke="#484f58"/>
+  <line x1="150" y1="1166" x2="332" y2="1166" stroke="#484f58"/>
+  <line x1="241" y1="1166" x2="241" y2="1176" stroke="#f778ba" marker-end="url(#d-arrk)"/>
+  <rect x="108" y="1178" width="380" height="22" fill="#0d1117" stroke="#f778ba" stroke-width="1.2"/>
+  <text x="298" y="1193" class="c"><tspan class="pk">大活 / 核心逻辑交回 → </tspan><tspan class="b rev">已交待审</tspan><tspan class="dim">：</tspan><tspan class="hi">检查点 + 交付清单 + 版本指纹</tspan></text>
+  <line x1="210" y1="1200" x2="210" y2="1222" stroke="#e3b341" marker-end="url(#d-arry)"/>
+
+  <!-- Right lane labels -->
+  <rect x="604" y="1028" width="16" height="32" fill="#10151c"/>
+  <text x="612" y="1041" class="c s rt">回</text><text x="612" y="1055" class="c s rt">流</text>
+  <rect x="622" y="1088" width="16" height="32" fill="#10151c"/>
+  <text x="630" y="1101" class="c s hi">受</text><text x="630" y="1115" class="c s hi">阻</text>
+
+  <!-- LAYER 4 -->
+  <g class="node" data-info="review-1">
+    <rect x="66" y="1224" width="292" height="218" fill="#0d1117" stroke="#d29922" stroke-width="1.2"/>
+    <text x="78" y="1244" class="b rev h">一审 · 跨家（①②③）</text>
+    <text x="348" y="1244" class="e s dim">只读 · ≤2 轮</text>
+    <text x="78" y="1269" class="b big hi">做的人和审的人不能是<tspan class="rev">同一家</tspan></text>
+    <text x="78" y="1289" class="s dim">谁做的</text><text x="208" y="1289" class="s dim">谁来审</text>
+    <line x1="78" y1="1295" x2="348" y2="1295" stroke="#30363d"/>
+    <text x="78" y="1311" class="s"><tspan class="exec">执行家族</tspan><tspan class="dim"> 大活/核心</tspan></text><text x="194" y="1311" class="s dim">→</text>
+    <text x="208" y="1311" class="s"><tspan class="ver b">把关家族</tspan><tspan class="dim"> 独立只读审</tspan></text>
+    <text x="78" y="1327" class="s"><tspan class="ver">把关家族</tspan><tspan class="dim"> 重算/方案</tspan></text><text x="194" y="1327" class="s dim">→</text>
+    <text x="208" y="1327" class="s"><tspan class="exec b">执行家族</tspan><tspan class="dim"> 反向只读审</tspan></text>
+    <text x="78" y="1343" class="s"><tspan class="rt">普通小活 / 纯展示</tspan></text><text x="194" y="1343" class="s dim">→</text>
+    <text x="208" y="1343" class="s rt">免跨家 · 自检直通</text>
+    <line x1="78" y1="1352" x2="348" y2="1352" stroke="#30363d" stroke-dasharray="2 2"/>
+    <text x="78" y="1368" class="s hi"><tspan class="rev">①</tspan> 开工前审计划 <tspan class="rev">②</tspan> 同错两次排错 <tspan class="rev">③</tspan> 完后验成果</text>
+    <text x="78" y="1385" class="s dim">金鱼禁传（零历史）· 先 2 句复述防审歪 · 关键数字重算</text>
+    <text x="78" y="1402" class="s dim">Blocker 必改 · Major 应改 · Nit 默认不改</text>
+    <text x="78" y="1421">交回回执 <tspan class="b rt">PASS</tspan><tspan class="dim"> / </tspan><tspan class="b rev">CHANGES</tspan><tspan class="dim"> / </tspan><tspan class="b hi">UNSURE</tspan></text>
+    <text x="78" y="1435" class="s dim">必填 6 字段：任务 · 阶段 · 家族 · 版本 · 证据 · 结论</text>
+  </g>
+  <line x1="358" y1="1264" x2="404" y2="1264" stroke="#e3b341" stroke-dasharray="2 3" marker-end="url(#d-arry)"/>
+  <text x="381" y="1257" class="c s rev">定位不了</text>
+  <text x="381" y="1279" class="c s rev">改后同错</text>
+
+  <g class="node" data-info="review-2">
+    <rect x="406" y="1224" width="192" height="114" fill="#0d1117" stroke="#8a63d2" stroke-width="1.3"/>
+    <text x="418" y="1244" class="b ver h">二审 · 最高推理档仲裁</text>
+    <text x="418" y="1262" class="s"><tspan class="ver b">排除制作家族</tspan><tspan class="dim"> · 每任务限 1 次</tspan></text>
+    <text x="418" y="1282" class="hi">按五元组精确文件名取包</text>
+    <text x="418" y="1298" class="s dim">只收本任务 escalation-*.md</text>
+    <text x="418" y="1314" class="s dim">启动即扣配额 · 超时换窗不重置</text>
+    <text x="418" y="1330" class="s rev">二审无解 → 停手转人工挂起</text>
+  </g>
+
+  <g class="node" data-info="small-bypass">
+    <rect x="406" y="1352" width="192" height="90" fill="#101815" stroke="#3fb950" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <text x="418" y="1372" class="b rt h">小活直通口径</text>
+    <text x="418" y="1390" class="s hi">≤10 文件 · ≤600 行 · 目标明确</text>
+    <text x="418" y="1406" class="s rt">不动核心公式 / 过滤键 / 生产配置</text>
+    <text x="418" y="1422" class="s dim">→ 执行家族自检直通省成本</text>
+    <text x="418" y="1436" class="s rev">实施中超限或动核心即切双关</text>
+  </g>
+
+  <!-- Three exit lines -->
+  <line x1="90" y1="1442" x2="90" y2="1512" stroke="#7d8590"/>
+  <path d="M90,1462 H56 V1060 H64" fill="none" stroke="#e3b341" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#d-arry)"/>
+  <text x="98" y="1466"><tspan class="b rev">CHANGES</tspan><tspan class="dim"> → 回原窗口退修 → 重跑检查再审（每关最多两轮）</tspan></text>
+  <line x1="502" y1="1442" x2="502" y2="1486" stroke="#7ee787" stroke-dasharray="2 3"/>
+  <path d="M90,1486 H612 V252 H600" fill="none" stroke="#7ee787" stroke-width="1.2" class="flow" marker-end="url(#d-arrj)"/>
+  <rect x="96" y="1479" width="320" height="14" fill="#0d1117"/>
+  <text x="100" y="1490" class="rt">✓ 只认当前版本阶段 ③ PASS → 写回验收台 → 统筹汇报</text>
+  <path d="M90,1512 H630 V152 H600" fill="none" stroke="#8b949e" stroke-width="1.2" marker-end="url(#d-arrw)"/>
+  <rect x="96" y="1505" width="346" height="14" fill="#0d1117"/>
+  <text x="100" y="1516"><tspan class="hi">UNSURE</tspan><tspan class="dim"> 或两轮未过 / 二审无解 → 保留现场挂 </tspan><tspan class="rev">待人工拍板</tspan></text>
+
+  <!-- SESSION LOG EXAMPLE -->
+  <g class="node" data-info="log">
+    <rect x="16" y="1552" width="628" height="168" fill="none" stroke="#30363d"/>
+    <rect x="30" y="1545" width="136" height="13" fill="#0d1117"/>
+    <text x="36" y="1556" class="dim">运行日志 · 大活双关示例</text>
+    <text x="28" y="1572" class="faint">13:04:47</text><text x="92" y="1572" class="b rt">router</text><text x="148" y="1572">大活还是小活 → 大活（触及核心计算逻辑）</text><text x="458" y="1572" class="dim">p=0.93</text><text x="514" y="1572" class="rt">走前后双关</text>
+    <text x="28" y="1588" class="faint">13:04:50</text><text x="92" y="1588" class="b exec">规划员</text><text x="148" y="1588">在草案上补齐风险 / 依赖 / 回滚与验收</text><text x="458" y="1588" class="pk s">plan-stage1-v1.md</text>
+    <text x="28" y="1604" class="faint">13:07:12</text><text x="92" y="1604" class="b ver">时刻①</text><text x="148" y="1604"><tspan class="ver">把关家族</tspan> 先复述前提并审计划 → <tspan class="b rt">PASS</tspan></text><text x="514" y="1604" class="rt">✓ 准许开工</text>
+    <text x="28" y="1620" class="faint">13:07:15</text><text x="92" y="1620" class="b bl">编排层</text><text x="148" y="1620">拉起 DAG：数据准备与核心逻辑并行执行</text>
+    <text x="28" y="1636" class="faint">13:26:05</text><text x="92" y="1636" class="b exec">执行窗</text><text x="148" y="1636">全部分项检查 PASS → <tspan class="rev">已交待审</tspan> v1</text><text x="458" y="1636" class="pk s">review-stage3-v1.md</text>
+    <text x="28" y="1652" class="faint">13:33:18</text><text x="92" y="1652" class="b rev">时刻③</text><text x="148" y="1652"><tspan class="ver">把关家族</tspan> 独立重算 v1 → <tspan class="b rev">CHANGES</tspan>（1 Blocker）</text><text x="514" y="1652" class="rev">✗ 退修</text>
+    <text x="28" y="1668" class="faint">13:38:40</text><text x="92" y="1668" class="b exec">执行窗</text><text x="148" y="1668">按意见定向修完重跑全部检查 → 交回 v2</text><text x="458" y="1668" class="pk s">review-stage3-v2.md</text>
+    <text x="28" y="1684" class="faint">13:43:05</text><text x="92" y="1684" class="b rev">时刻③</text><text x="148" y="1684"><tspan class="ver">把关家族</tspan> 重审并重算 v2 → <tspan class="b rt">PASS</tspan></text><text x="514" y="1684" class="rt">✓ 当前版本</text>
+    <text x="28" y="1700" class="faint">13:43:08</text><text x="92" y="1700" class="b exec">统筹层</text><text x="148" y="1700">两关 PASS 齐全 → 写入验收面板 → 汇报决策者</text>
+  </g>
+
+  <!-- FALLBACK TABLE -->
+  <g class="node" data-info="fallback">
+    <rect x="16" y="1736" width="628" height="122" fill="none" stroke="#30363d"/>
+    <rect x="30" y="1729" width="112" height="13" fill="#0d1117"/>
+    <text x="36" y="1740" class="dim">掉一家怎么切（高可用）</text>
+    <text x="28" y="1756" class="s dim">故障情况</text><text x="196" y="1756" class="s dim">实时切换策略</text>
+    <line x1="28" y1="1762" x2="632" y2="1762" stroke="#30363d"/>
+    <text x="28" y="1778"><tspan class="ver">把关家族</tspan><tspan class="dim"> 限流 / 不可用</tspan></text><text x="196" y="1778">切 <tspan class="exec">单家独立模式</tspan>（新开只读零历史审），核心产物标「<tspan class="rev">待跨家复核</tspan>」</text>
+    <text x="28" y="1794"><tspan class="exec">执行家族</tspan><tspan class="dim"> 限流 / 不可用</tspan></text><text x="196" y="1794">由 <tspan class="ver">把关家族</tspan> 接管统筹开发（先核锁与检查点），单家签收标「<tspan class="rev">待跨家复核</tspan>」</text>
+    <text x="28" y="1810"><tspan class="rt">轻量路由</tspan><tspan class="dim"> 超时 / 故障</tspan></text><text x="196" y="1810">单次走只读替补，连续故障暂停路由交回主力；<tspan class="hi">5 项硬闸门 100% 生效</tspan></text>
+    <text x="28" y="1826"><tspan class="core">新增第三家族</tspan><tspan class="dim"> 接入</tspan></text><text x="196" y="1826">零改动无缝升级至 <tspan class="hi">三家联合模式</tspan>（解锁全向交叉审核与有限三审）</text>
+    <text x="28" y="1846" class="s dim">接管前必须核验未结 DAG 任务、最新检查点与单写者锁，彻底杜绝切换期双写冲突</text>
+  </g>
+
+  <!-- Terminal Command Line + Status Bar -->
+  <text x="16" y="1884"><tspan class="dim">~/multiverge-tree $ </tspan><tspan class="hi">multiverge dispatch --mode dual-joint --verify cross</tspan></text>
+  <rect x="514" y="1874" width="7" height="12" fill="#c9d1d9" class="blink"/>
+  <text x="16" y="1906" class="s"><tspan class="dim">mode </tspan><tspan class="bl">[dual-joint]</tspan></text>
+  <text x="128" y="1906" class="s"><tspan class="dim">exec </tspan><tspan class="exec">[统筹+开发]</tspan></text>
+  <text x="242" y="1906" class="s"><tspan class="dim">verify </tspan><tspan class="ver">[跨家只读把关]</tspan></text>
+  <text x="394" y="1906" class="s"><tspan class="dim">gates </tspan><tspan class="rt">[5/5 本地硬判]</tspan></text>
+  <text x="534" y="1906" class="s"><tspan class="dim">router </tspan><tspan class="rt">[0.90]</tspan></text>
+</svg>
+    </div>
+  </section>
+
+  <!-- TAB 2: TRI -->
+  <section class="pane" id="pane-tri">
+    <p class="desc">三家联合（最高严谨）：家族 A 管统筹与核心方案、家族 B 管高频吞吐与检索批处理、家族 C 管独立把关与对照重算。全向做审不同家，并在两家高阶审核同版本冲突且第三家零参与制作时解锁唯一 1 次有限三审终裁。</p>
+    <div class="svgwrap">
+<svg class="tree" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1940" xml:space="preserve">
+  <defs>
+    <style>
+    text{font-family:'SF Mono',Menlo,Consolas,'PingFang SC','Microsoft YaHei',monospace;font-size:11px;fill:#c9d1d9}
+    .dim{fill:#7d8590}.faint{fill:#565f6b}.hi{fill:#e6edf3}
+    .b{font-weight:700}.c{text-anchor:middle}.e{text-anchor:end}
+    .h{font-size:12.5px}.s{font-size:10px}.l{font-size:10.5px}.big{font-size:13.5px}
+    .core{fill:#56d4c8}.exec{fill:#ffa657}.ver{fill:#b392f0}.rt{fill:#7ee787}.rev{fill:#e3b341}.pk{fill:#f778ba}.bl{fill:#79b8ff}.rd{fill:#ff7b72}
+</style>
+    <marker id="t-arr" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
+    <marker id="t-arrs" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
+    <marker id="t-arrc" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#56d4c8"/></marker>
+    <marker id="t-arrg" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ffa657"/></marker>
+    <marker id="t-arrx" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b392f0"/></marker>
+    <marker id="t-arry" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#e3b341"/></marker>
+    <marker id="t-arrk" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f778ba"/></marker>
+    <marker id="t-arrj" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7ee787"/></marker>
+    <marker id="t-arrb" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#79b8ff"/></marker>
+    <marker id="t-arrw" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#8b949e"/></marker>
+  </defs>
+  <!-- macOS terminal chrome -->
+  <rect width="660" height="1940" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M10,0 H650 A10,10 0 0 1 660,10 V26 H0 V10 A10,10 0 0 1 10,0 Z" fill="#161b22"/>
+  <line x1="0" y1="26" x2="660" y2="26" stroke="#30363d"/>
+  <circle cx="16" cy="13" r="5" fill="#ff5f57"/><circle cx="32" cy="13" r="5" fill="#febc2e"/><circle cx="48" cy="13" r="5" fill="#28c840"/>
+  <text x="330" y="17" class="c s faint">~/multiverge-tree · zsh · tri-family-joint</text>
+
+  <!-- Header + Legend -->
+  <text x="330" y="52" class="c h">
+    <tspan class="bl b">MULTIVERGE TREE</tspan><tspan class="hi b"> 三家联合</tspan>
+    <tspan class="faint"> · </tspan>
+    <tspan class="core b">家族 A</tspan><tspan class="hi"> 统筹核心</tspan>
+    <tspan class="faint"> · </tspan>
+    <tspan class="exec b">家族 B</tspan><tspan class="hi"> 高频执行</tspan>
+    <tspan class="faint"> · </tspan>
+    <tspan class="ver b">家族 C</tspan><tspan class="hi"> 把关重算</tspan>
+  </text>
+  <line x1="16" y1="64" x2="644" y2="64" stroke="#30363d"/>
+  <rect x="18" y="78" width="8" height="8" fill="#56d4c8"/><text x="32" y="86" class="l dim">家族 A · 统筹与核心方案</text>
+  <rect x="196" y="78" width="8" height="8" fill="#ffa657"/><text x="210" y="86" class="l dim">家族 B · 高频吞吐与批处理</text>
+  <rect x="392" y="78" width="8" height="8" fill="#b392f0"/><text x="406" y="86" class="l dim">家族 C · 独立把关与重算</text>
+
+  <rect x="18" y="96" width="8" height="8" fill="#7ee787"/><text x="32" y="104" class="l dim">轻量路由 · 7/5 分治</text>
+  <rect x="196" y="96" width="8" height="8" fill="#e3b341"/><text x="210" y="104" class="l dim">全向跨家一审 + 二审</text>
+  <rect x="392" y="96" width="8" height="8" fill="#ff7b72"/><text x="406" y="104" class="l dim">有限三审（双强同版冲突限 1 次）</text>
+
+  <!-- Layer Bands -->
+  <rect x="16" y="194" width="628" height="122" fill="#10151c"/>
+  <rect x="16" y="882" width="628" height="328" fill="#10151c"/>
+  <rect x="16" y="118" width="32" height="1426" fill="#161b22"/>
+  <rect x="16" y="118" width="3" height="76" fill="#8b949e"/>
+  <rect x="16" y="194" width="3" height="122" fill="#56d4c8"/>
+  <rect x="16" y="316" width="3" height="566" fill="#79b8ff"/>
+  <rect x="16" y="882" width="3" height="110" fill="#56d4c8"/>
+  <rect x="16" y="992" width="3" height="110" fill="#ffa657"/>
+  <rect x="16" y="1102" width="3" height="108" fill="#b392f0"/>
+  <rect x="16" y="1210" width="3" height="334" fill="#e3b341"/>
+  <line x1="48" y1="118" x2="48" y2="1544" stroke="#30363d"/>
+  <line x1="16" y1="194" x2="644" y2="194" stroke="#30363d"/>
+  <line x1="16" y1="316" x2="644" y2="316" stroke="#30363d"/>
+  <line x1="16" y1="882" x2="644" y2="882" stroke="#30363d"/>
+  <line x1="16" y1="1210" x2="644" y2="1210" stroke="#30363d"/>
+  <rect x="16" y="118" width="628" height="1426" fill="none" stroke="#30363d"/>
+
+  <text x="33" y="138" class="c l b hi">层 0</text>
+  <text x="33" y="158" class="c">决</text><text x="33" y="173" class="c">策</text>
+  <text x="33" y="216" class="c l b core">层 1</text>
+  <text x="33" y="238" class="c">统</text><text x="33" y="253" class="c">筹</text><text x="33" y="268" class="c">层</text>
+  <text x="33" y="336" class="c l b bl">层 2</text>
+  <text x="33" y="355" class="c s bl">DAG</text>
+  <text x="33" y="374" class="c">编</text><text x="33" y="389" class="c">排</text><text x="33" y="404" class="c">层</text>
+  <text x="33" y="902" class="c l b hi">层 3</text>
+  <text x="33" y="924" class="c">三</text><text x="33" y="939" class="c">列</text><text x="33" y="954" class="c">窗</text><text x="33" y="969" class="c">口</text>
+  <text x="33" y="1232" class="c l b rev">层 4</text>
+  <text x="33" y="1254" class="c">三</text><text x="33" y="1269" class="c">权</text><text x="33" y="1284" class="c">制</text><text x="33" y="1299" class="c">衡</text>
+
+  <!-- LAYER 0 -->
+  <g class="node" data-info="owner">
+    <rect x="66" y="130" width="212" height="44" fill="#0d1117" stroke="#8b949e" stroke-width="1.2"/>
+    <text x="78" y="148" class="b hi h">决策者（人）</text>
+    <text x="78" y="166">拍板大方向 · 接管三审未决项</text>
+  </g>
+  <g class="node" data-info="items">
+    <rect x="292" y="130" width="306" height="44" fill="#0d1117" stroke="#388bfd" stroke-width="1.2"/>
+    <text x="304" y="148" class="b bl h">任务与验收面板</text>
+    <text x="304" y="166">三审无中立方或存疑挂</text>
+    <rect x="424" y="156" width="74" height="14" rx="3" fill="#2d2410" stroke="#d29922"/>
+    <text x="461" y="167" class="c s b rev">待人工拍板</text>
+    <text x="506" y="167" class="s rt">验真 PASS</text>
+  </g>
+  <line x1="112" y1="174" x2="112" y2="204" stroke="#8b949e" marker-end="url(#t-arrw)"/>
+  <text x="120" y="189" class="s dim">下达目标</text>
+  <line x1="538" y1="206" x2="538" y2="176" stroke="#7ee787" class="flow" marker-end="url(#t-arrj)"/>
+  <text x="546" y="189" class="s rt">回流汇报</text>
+
+  <!-- LAYER 1 -->
+  <g class="node" data-info="tri-stewards">
+    <rect x="66" y="206" width="532" height="94" fill="#0d1117" stroke="#56d4c8" stroke-width="1.2"/>
+    <circle cx="79" cy="222" r="3.5" fill="#56d4c8" class="dotpulse"/>
+    <text x="89" y="226" class="h"><tspan class="b core">分层统筹层 · 家族 A（最高规划与指令遵循）</tspan><tspan class="s core">  [两层记忆隔离]</tspan></text>
+    <rect x="78" y="236" width="54" height="18" fill="#102927" stroke="#56d4c8"/><text x="105" y="249" class="c b core">总控</text>
+    <rect x="137" y="236" width="54" height="18" fill="#102927" stroke="#56d4c8"/><text x="164" y="249" class="c b core">项目总管</text>
+    <rect x="196" y="236" width="46" height="18" fill="none" stroke="#2f8f87"/><text x="219" y="249" class="c core">专项 A</text>
+    <rect x="247" y="236" width="46" height="18" fill="none" stroke="#2f8f87"/><text x="270" y="249" class="c core">专项 B</text>
+    <rect x="298" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="320" y="249" class="c">规则</text>
+    <rect x="347" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="369" y="249" class="c">记忆</text>
+    <rect x="396" y="236" width="44" height="18" fill="none" stroke="#5a6573"/><text x="418" y="249" class="c">资源</text>
+    <rect x="448" y="236" width="140" height="18" fill="none" stroke="#b392f0" stroke-dasharray="3 2"/><text x="518" y="249" class="c s ver">预置异构备用统筹入口</text>
+    <text x="78" y="272" class="hi">同时调度三列异构工作窗，严守做审不同家，不替底层窗口重读海量源码</text>
+    <text x="78" y="290" class="s dim">若家族 A 离线，备用入口核对未结 DAG 与写入锁后无缝接管降级为双家协同</text>
+  </g>
+  <line x1="148" y1="300" x2="148" y2="326" stroke="#79b8ff" marker-end="url(#t-arrb)"/>
+  <text x="156" y="314" class="s bl">先读懂再计划</text>
+
+  <!-- LAYER 2 -->
+  <g class="node" data-info="draft">
+    <rect x="66" y="328" width="532" height="44" fill="#0d1117" stroke="#56d4c8" stroke-width="1.2"/>
+    <text x="78" y="346" class="b core h">计划草案与三家族分派</text>
+    <text x="228" y="346" class="hi">范围 · 估行数 · 风险 · 验收 · 跨家并行切分</text>
+    <text x="588" y="346" class="e s dim">实施中按 diff 重算</text>
+    <text x="78" y="364" class="s"><tspan class="core">核心高敏给 A</tspan><tspan class="dim"> · </tspan><tspan class="exec">检索清洗批处理给 B</tspan><tspan class="dim"> · </tspan><tspan class="ver">把关与独立重算给 C</tspan><tspan class="dim">（全程三权分立）</tspan></text>
+  </g>
+  <line x1="148" y1="372" x2="148" y2="394" stroke="#7ee787" marker-end="url(#t-arrj)"/>
+  <text x="156" y="387" class="s rt">传白名单问路由</text>
+
+  <g class="node" data-info="router">
+    <rect x="66" y="396" width="532" height="262" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
+    <text x="78" y="416" class="b rt h">轻量路由层 · 三家族分流（7 项模型建议 · 5 项本地程序硬判）</text>
+    <text x="588" y="416" class="e s dim">置信度示例</text>
+
+    <text x="78" y="438">要不要先问决策者</text>
+    <rect x="206" y="429" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="429" width="104.5" height="10" fill="#56d364"/>
+    <text x="324" y="438" class="hi">0.95</text><text x="362" y="438" class="rt">口径已冻 → 开工</text>
+    <text x="588" y="438" class="e s faint">开工前</text>
+
+    <text x="78" y="456">大活还是小活</text>
+    <rect x="206" y="447" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="447" width="103.4" height="10" fill="#56d364"/>
+    <text x="324" y="456" class="hi">0.94</text><text x="362" y="456" class="rt">大活 → 规划 + 时刻 ①</text>
+    <text x="588" y="456" class="e s faint">开工前</text>
+
+    <text x="78" y="474">能不能三列并行</text>
+    <rect x="206" y="465" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="465" width="101.2" height="10" fill="#56d364"/>
+    <text x="324" y="474" class="hi">0.92</text><text x="362" y="474" class="rt">能 → B 清洗 ∥ A 设计</text>
+    <text x="588" y="474" class="e s faint">开工前</text>
+
+    <text x="78" y="492">建议交给哪一家</text>
+    <rect x="206" y="483" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="483" width="106.7" height="10" fill="#56d364"/>
+    <text x="324" y="492" class="hi">0.97</text><text x="362" y="492" class="exec">批处理派家族 B</text>
+    <text x="588" y="492" class="e s faint">派活时</text>
+    <text x="206" y="507" class="s"><tspan class="dim">核心 </tspan><tspan class="core">家族 A</tspan><tspan class="dim"> · 批处理 </tspan><tspan class="exec">家族 B</tspan><tspan class="dim"> · 把关/重算 </tspan><tspan class="ver">家族 C</tspan></text>
+
+    <text x="78" y="526">建议推理档位</text>
+    <rect x="206" y="517" width="110" height="10" fill="#1a2b1e"/><rect class="bar" x="206" y="517" width="90.2" height="10" fill="#56d364" fill-opacity=".45"/>
+    <text x="324" y="526" class="hi">0.82</text><text x="362" y="526" class="hi">拿不准 → 交回统筹</text>
+    <text x="588" y="526" class="e s faint">派活时</text>
+
+    <line x1="78" y1="538" x2="588" y2="538" stroke="#30363d" stroke-dasharray="2 3"/>
+    <text x="78" y="556"><tspan class="hi">三家族余量</tspan><tspan class="s dim">（带时间戳监控，防单家限流拖慢整条流水线）</tspan></text>
+    <text x="78" y="574" class="s core">家族 A</text><rect x="122" y="566" width="60" height="9" fill="#21262d"/><rect class="bar" x="122" y="566" width="52" height="9" fill="#56d4c8"/><text x="188" y="574" class="s hi">87%</text>
+    <text x="234" y="574" class="s exec">家族 B</text><rect x="278" y="566" width="60" height="9" fill="#21262d"/><rect class="bar" x="278" y="566" width="57" height="9" fill="#ffa657"/><text x="344" y="574" class="s hi">95%</text>
+    <text x="390" y="574" class="s ver">家族 C</text><rect x="434" y="566" width="60" height="9" fill="#21262d"/><rect class="bar" x="434" y="566" width="55" height="9" fill="#b392f0"/><text x="500" y="574" class="s hi">92%</text>
+    <text x="78" y="592" class="s dim">另 2 项建议：执行中卡死预警（仅提示不重启）/ 收尾经验候选 · 6 并发槽 · 留 ≥25% 内存</text>
+
+    <line x1="78" y1="602" x2="588" y2="602" stroke="#30363d" stroke-dasharray="2 3"/>
+    <text x="78" y="620" class="dim"><tspan class="rt">有把握</tspan> ≥0.90 → 执行</text>
+    <text x="220" y="620" class="dim"><tspan class="hi">本地程序硬判</tspan>：检查/同错/核心口径/升级/换窗</text>
+    <text x="588" y="620" class="e dim">&lt;0.90 → 交回统筹</text>
+    <text x="78" y="641" class="s dim">严格白名单脱敏：不传报错堆栈、真实路径与源码片段</text>
+    <rect x="404" y="628" width="184" height="18" rx="3" fill="none" stroke="#ffa657" stroke-dasharray="3 3" stroke-opacity=".8"/>
+    <text x="496" y="641" class="c s exec">路由故障 → 轻量档替补 1 次</text>
+  </g>
+  <line x1="148" y1="658" x2="148" y2="678" stroke="#79b8ff" marker-end="url(#t-arrb)"/>
+  <text x="156" y="672" class="s bl">建三家 DAG</text>
+
+  <g class="node" data-info="dag">
+    <rect x="66" y="680" width="532" height="188" fill="#0d1117" stroke="#388bfd" stroke-width="1.2"/>
+    <text x="78" y="700" class="h"><tspan class="b bl">跨家族任务编排层</tspan><tspan class="s dim">  三列并行 · 交叉签收 · 幂等防双写</tspan></text>
+    <text x="78" y="722">① 拆解 DAG 依赖，不同阶段自动映射最优家族</text>
+    <text x="78" y="740">② 节点均登记真实制作家族，供异构校验</text>
+    <text x="78" y="760" class="s dim">框色 = 制作家族 · 虚线 = 等待前置跨家 PASS</text>
+
+    <text x="466" y="712" class="c s dim">三家协同流水线示例</text>
+    <rect x="352" y="716" width="44" height="16" fill="#ffa657" fill-opacity=".16" stroke="#db6d28"/><text x="374" y="728" class="c s exec">B 清洗</text>
+    <rect x="410" y="716" width="46" height="16" fill="#56d4c8" fill-opacity=".16" stroke="#2f8f87"/><text x="433" y="728" class="c s core">A 核心</text>
+    <rect x="470" y="716" width="46" height="16" fill="#b392f0" fill-opacity=".16" stroke="#8a63d2"/><text x="493" y="728" class="c s ver">C 重算</text>
+    <rect x="530" y="716" width="46" height="16" fill="#0d1117" stroke="#e3b341" stroke-dasharray="2 2"/><text x="553" y="728" class="c s rev">异构验</text>
+    <rect x="352" y="744" width="52" height="16" fill="#56d4c8" fill-opacity=".12" stroke="#2f8f87"/><text x="378" y="756" class="c s core">A 设计</text>
+    <line x1="396" y1="724" x2="409" y2="724" stroke="#7d8590" marker-end="url(#t-arrs)"/>
+    <line x1="456" y1="724" x2="469" y2="724" stroke="#7d8590" marker-end="url(#t-arrs)"/>
+    <line x1="516" y1="724" x2="529" y2="724" stroke="#7d8590" marker-end="url(#t-arrs)"/>
+    <line x1="404" y1="752" x2="424" y2="733" stroke="#7d8590" marker-end="url(#t-arrs)"/>
+    <text x="414" y="756" class="s dim">B 清洗与 A 设计并行</text>
+
+    <text x="78" y="784">③ 统筹核验前置产物与 <tspan class="rt">PASS</tspan> 后，显式派发下一节点至隔离工作区</text>
+    <text x="78" y="806">④ 异步状态不明先查终态再幂等恢复；确认旧进程终止才重建重试</text>
+    <text x="78" y="828" class="s dim">单目标同时只允许一个写入者 · 杜绝三家并行踩踏同一份产物</text>
+    <text x="78" y="848" class="s dim">每个节点交回：检查点 + 交付清单 + SHA-256 指纹 + 真实制作家族</text>
+  </g>
+
+  <!-- 2 -> 3 trunk -->
+  <line x1="332" y1="868" x2="332" y2="956" stroke="#484f58"/>
+  <line x1="556" y1="868" x2="556" y2="890" stroke="#b392f0" stroke-width="1" stroke-dasharray="2 3" marker-end="url(#t-arrx)"/>
+
+  <!-- LAYER 3: 3 EQUAL HETEROGENEOUS COLUMNS -->
+  <g class="node" data-info="quick">
+    <rect x="348" y="892" width="250" height="52" fill="#0d1117" stroke="#8a63d2" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="358" y="908" class="s"><tspan class="b ver">轻量只读快问通道</tspan><tspan class="dim"> · 短判断不开窗</tspan></text>
+    <text x="358" y="923" class="s"><tspan class="ver">家族 C 无状态只读快问</tspan><tspan class="dim">（限目录与总超时）</tspan></text>
+    <text x="358" y="938" class="s dim">仅传脱敏问题 · 只给意见，不能代替回执</text>
+  </g>
+  <text x="148" y="948" class="s dim">按角色分派三列隔离工作窗</text>
+  <line x1="150" y1="956" x2="516" y2="956" stroke="#484f58"/>
+  <line x1="150" y1="956" x2="150" y2="968" stroke="#56d4c8" marker-end="url(#t-arrc)"/>
+  <line x1="332" y1="956" x2="332" y2="968" stroke="#ffa657" marker-end="url(#t-arrg)"/>
+  <line x1="516" y1="956" x2="516" y2="968" stroke="#b392f0" marker-end="url(#t-arrx)"/>
+
+  <!-- Column A -->
+  <g class="node" data-info="tri-col-a">
+    <rect x="66" y="970" width="170" height="16" fill="#161b22"/>
+    <line x1="66" y1="986" x2="236" y2="986" stroke="#30363d"/>
+    <circle cx="75" cy="978" r="2.5" fill="#ff5f57"/><circle cx="84" cy="978" r="2.5" fill="#febc2e"/><circle cx="93" cy="978" r="2.5" fill="#28c840"/>
+    <text x="102" y="982" class="s faint">column · 家族 A</text>
+    <rect x="66" y="970" width="170" height="184" fill="none" stroke="#2f8f87" stroke-width="1.3"/>
+    <text x="76" y="1004" class="b core h">家族 A · 核心窗</text><text x="228" y="1004" class="e s core">方案</text>
+    <text x="76" y="1020" class="core">核心算法 / 高敏业务代码</text>
+    <text x="76" y="1036" class="dim">档位</text>
+    <rect x="104" y="1027" width="5" height="9" fill="#56d4c8"/><rect x="111" y="1027" width="5" height="9" fill="#56d4c8"/><rect x="118" y="1027" width="5" height="9" fill="#56d4c8"/><rect x="125" y="1027" width="5" height="9" fill="#56d4c8"/><rect x="132" y="1027" width="5" height="9" fill="#56d4c8"/>
+    <text x="142" y="1036" class="s core">高推理 · 规划满档</text>
+    <text x="76" y="1058" class="hi">架构设计、冻结口径、</text>
+    <text x="76" y="1074" class="hi">核心业务逻辑编码与</text>
+    <text x="76" y="1090" class="hi">反向审核 B / C 产出</text>
+    <rect x="76" y="1102" width="150" height="40" fill="none" stroke="#2f8f87" stroke-dasharray="3 3"/>
+    <text x="84" y="1117" class="s"><tspan class="dim">产出送 </tspan><tspan class="ver">家族 C 把关</tspan></text>
+    <text x="84" y="1133" class="s dim">绝不自审自己写的代码</text>
+  </g>
+
+  <!-- Column B -->
+  <g class="node" data-info="tri-col-b">
+    <rect x="247" y="970" width="170" height="16" fill="#161b22"/>
+    <line x1="247" y1="986" x2="417" y2="986" stroke="#30363d"/>
+    <circle cx="256" cy="978" r="2.5" fill="#ff5f57"/><circle cx="265" cy="978" r="2.5" fill="#febc2e"/><circle cx="274" cy="978" r="2.5" fill="#28c840"/>
+    <text x="283" y="982" class="s faint">column · 家族 B</text>
+    <rect x="247" y="970" width="170" height="184" fill="none" stroke="#db6d28" stroke-width="1.3"/>
+    <text x="257" y="1004" class="b exec h">家族 B · 吞吐窗</text><text x="409" y="1004" class="e s exec">执行</text>
+    <text x="257" y="1020" class="exec">高频开发 / 检索 / 批处理</text>
+    <text x="257" y="1036" class="dim">档位</text>
+    <rect x="285" y="1027" width="5" height="9" fill="#ffa657"/><rect x="292" y="1027" width="5" height="9" fill="#ffa657"/><rect x="299" y="1027" width="5" height="9" fill="#ffa657"/><rect x="306" y="1027" width="5" height="9" fill="#ffa657"/><rect x="313" y="1027" width="5" height="9" fill="#30363d"/>
+    <text x="323" y="1036" class="exec">均衡 + 轻量高速</text>
+    <text x="257" y="1058" class="hi">大范围只读检索调研、</text>
+    <text x="257" y="1074" class="hi">按冻结框架清洗批跑、</text>
+    <text x="257" y="1090" class="hi">脱敏整理与受控并行</text>
+    <rect x="257" y="1102" width="150" height="40" fill="none" stroke="#db6d28" stroke-dasharray="3 3"/>
+    <text x="265" y="1117" class="s"><tspan class="dim">产出送 </tspan><tspan class="core">A</tspan><tspan class="dim"> 或 </tspan><tspan class="ver">C</tspan><tspan class="dim"> 把关</tspan></text>
+    <text x="265" y="1133" class="s dim">重批次一窗一结省成本</text>
+  </g>
+
+  <!-- Column C -->
+  <g class="node" data-info="tri-col-c">
+    <rect x="428" y="970" width="170" height="16" fill="#161b22"/>
+    <line x1="428" y1="986" x2="598" y2="986" stroke="#30363d"/>
+    <circle cx="437" cy="978" r="2.5" fill="#ff5f57"/><circle cx="446" cy="978" r="2.5" fill="#febc2e"/><circle cx="455" cy="978" r="2.5" fill="#28c840"/>
+    <text x="464" y="982" class="s faint">column · 家族 C</text>
+    <rect x="428" y="970" width="170" height="184" fill="none" stroke="#8a63d2" stroke-width="1.3"/>
+    <text x="438" y="1004" class="b ver h">家族 C · 重算窗</text><text x="590" y="1004" class="e s ver">对照</text>
+    <text x="438" y="1020" class="ver">独立重算 / 边界压测</text>
+    <text x="438" y="1036" class="dim">档位</text>
+    <rect x="466" y="1027" width="5" height="9" fill="#b392f0"/><rect x="473" y="1027" width="5" height="9" fill="#b392f0"/><rect x="480" y="1027" width="5" height="9" fill="#b392f0"/><rect x="487" y="1027" width="5" height="9" fill="#b392f0"/><rect x="494" y="1027" width="5" height="9" fill="#b392f0"/>
+    <text x="504" y="1036" class="s ver">高严谨 · 仲裁满档</text>
+    <text x="438" y="1058" class="hi">按冻结口径独立重算、</text>
+    <text x="438" y="1074" class="hi">核对分母方向与容差、</text>
+    <text x="438" y="1090" class="hi">产出备选对照方案</text>
+    <rect x="438" y="1102" width="150" height="40" fill="none" stroke="#8a63d2" stroke-dasharray="3 3"/>
+    <text x="446" y="1117" class="s"><tspan class="dim">产出送 </tspan><tspan class="core">家族 A 反审</tspan></text>
+    <text x="446" y="1133" class="s dim">双独立实现交叉印证</text>
+  </g>
+
+  <!-- Handback strip -->
+  <line x1="150" y1="1154" x2="150" y2="1166" stroke="#484f58"/>
+  <line x1="332" y1="1154" x2="332" y2="1166" stroke="#484f58"/>
+  <line x1="516" y1="1154" x2="516" y2="1166" stroke="#484f58"/>
+  <line x1="150" y1="1166" x2="516" y2="1166" stroke="#484f58"/>
+  <line x1="332" y1="1166" x2="332" y2="1176" stroke="#f778ba" marker-end="url(#t-arrk)"/>
+  <rect x="118" y="1178" width="428" height="22" fill="#0d1117" stroke="#f778ba" stroke-width="1.2"/>
+  <text x="332" y="1193" class="c"><tspan class="pk">三列产出统一交回 → </tspan><tspan class="b rev">已交待审</tspan><tspan class="dim">：</tspan><tspan class="hi">检查点 + 清单 + 版本 + 制作家族</tspan></text>
+  <line x1="210" y1="1200" x2="210" y2="1222" stroke="#e3b341" marker-end="url(#t-arry)"/>
+
+  <rect x="604" y="1028" width="16" height="32" fill="#10151c"/>
+  <text x="612" y="1041" class="c s rt">回</text><text x="612" y="1055" class="c s rt">流</text>
+  <rect x="622" y="1088" width="16" height="32" fill="#10151c"/>
+  <text x="630" y="1101" class="c s hi">受</text><text x="630" y="1115" class="c s hi">阻</text>
+
+  <!-- LAYER 4: TRI CROSS REVIEW + ARBITER 2 + LIMITED ARBITER 3 -->
+  <g class="node" data-info="tri-rev1">
+    <rect x="66" y="1224" width="292" height="226" fill="#0d1117" stroke="#d29922" stroke-width="1.2"/>
+    <text x="78" y="1244" class="b rev h">一审 · 全向跨家（①②③）</text>
+    <text x="348" y="1244" class="e s dim">只读 · ≤2 轮</text>
+    <text x="78" y="1269" class="b big hi">三权分立：做与审<tspan class="rev">绝对不同家</tspan></text>
+    <text x="78" y="1289" class="s dim">制作家族</text><text x="208" y="1289" class="s dim">独立把关家族</text>
+    <line x1="78" y1="1295" x2="348" y2="1295" stroke="#30363d"/>
+    <text x="78" y="1311" class="s"><tspan class="core b">家族 A</tspan><tspan class="dim"> 核心/方案</tspan></text><text x="194" y="1311" class="s dim">→</text>
+    <text x="208" y="1311" class="s"><tspan class="ver b">家族 C</tspan><tspan class="dim"> 独立把关</tspan></text>
+    <text x="78" y="1328" class="s"><tspan class="exec b">家族 B</tspan><tspan class="dim"> 批处理/开发</tspan></text><text x="194" y="1328" class="s dim">→</text>
+    <text x="208" y="1328" class="s"><tspan class="core b">家族 A</tspan><tspan class="dim"> 或 </tspan><tspan class="ver b">家族 C</tspan></text>
+    <text x="78" y="1345" class="s"><tspan class="ver b">家族 C</tspan><tspan class="dim"> 重算/对照</tspan></text><text x="194" y="1345" class="s dim">→</text>
+    <text x="208" y="1345" class="s"><tspan class="core b">家族 A</tspan><tspan class="dim"> 反向复核</tspan></text>
+    <line x1="78" y1="1356" x2="348" y2="1356" stroke="#30363d" stroke-dasharray="2 2"/>
+    <text x="78" y="1373" class="s hi"><tspan class="rev">①</tspan> 开工审计划 <tspan class="rev">②</tspan> 同错排错 <tspan class="rev">③</tspan> 验成果重算</text>
+    <text x="78" y="1390" class="s dim">金鱼禁传（零历史）· 先 2 句复述 · 四维清单</text>
+    <text x="78" y="1407" class="s dim">Blocker 必改 · Major 应改 · Nit 默认不改</text>
+    <text x="78" y="1426">回执 <tspan class="b rt">PASS</tspan><tspan class="dim"> / </tspan><tspan class="b rev">CHANGES</tspan><tspan class="dim"> / </tspan><tspan class="b hi">UNSURE</tspan></text>
+    <text x="78" y="1441" class="s dim">必填 6 字段 · 审后再改 1 行原 PASS 即失效</text>
+  </g>
+  <line x1="358" y1="1264" x2="404" y2="1264" stroke="#e3b341" stroke-dasharray="2 3" marker-end="url(#t-arry)"/>
+  <text x="381" y="1257" class="c s rev">定位不了</text>
+  <text x="381" y="1279" class="c s rev">改后同错</text>
+
+  <g class="node" data-info="review-2">
+    <rect x="406" y="1224" width="192" height="106" fill="#0d1117" stroke="#8a63d2" stroke-width="1.3"/>
+    <text x="418" y="1244" class="b ver h">二审 · 非制作家族最高档</text>
+    <text x="418" y="1262" class="s"><tspan class="ver b">最高推理上限</tspan><tspan class="dim"> · 每任务限 1 次</tspan></text>
+    <text x="418" y="1280" class="hi">排除参与制作该产物的家族</text>
+    <text x="418" y="1296" class="s dim">仅收精确五元组 escalation-*.md</text>
+    <text x="418" y="1312" class="s dim">启动即扣配额 · 超时换窗不重置</text>
+  </g>
+  <line x1="502" y1="1330" x2="502" y2="1348" stroke="#ff7b72" stroke-dasharray="2 2" marker-end="url(#t-arrk)"/>
+
+  <g class="node" data-info="tri-rev3">
+    <rect x="406" y="1350" width="192" height="100" fill="#1a1215" stroke="#ff7b72" stroke-width="1.2"/>
+    <text x="418" y="1370" class="b rd h">有限三审（三家专属）</text>
+    <text x="418" y="1388" class="s hi">硬条件 1：两家高阶审核同版冲突</text>
+    <text x="418" y="1404" class="s hi">硬条件 2：第三家完全零参与制作</text>
+    <text x="418" y="1420" class="s rd">每任务限裁决 1 次 · 严防无限升</text>
+    <text x="418" y="1436" class="s dim">无合格中立方或仍存疑 → 交人工</text>
+  </g>
+
+  <!-- Three exit lines -->
+  <line x1="90" y1="1450" x2="90" y2="1522" stroke="#7d8590"/>
+  <path d="M90,1472 H56 V1060 H64" fill="none" stroke="#e3b341" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#t-arry)"/>
+  <text x="98" y="1476"><tspan class="b rev">CHANGES</tspan><tspan class="dim"> → 回原制作窗口修改 → 重跑检查再审（每关最多两轮）</tspan></text>
+  <path d="M90,1496 H612 V252 H600" fill="none" stroke="#7ee787" stroke-width="1.2" class="flow" marker-end="url(#t-arrj)"/>
+  <rect x="96" y="1489" width="320" height="14" fill="#0d1117"/>
+  <text x="100" y="1500" class="rt">✓ 只认当前版本阶段 ③ PASS → 写回验收台 → 统筹汇报</text>
+  <path d="M90,1522 H630 V152 H600" fill="none" stroke="#8b949e" stroke-width="1.2" marker-end="url(#t-arrw)"/>
+  <rect x="96" y="1515" width="360" height="14" fill="#0d1117"/>
+  <text x="100" y="1526"><tspan class="hi">UNSURE</tspan><tspan class="dim"> / 二审无解 / 三审无中立方 → 挂 </tspan><tspan class="rev">待人工拍板</tspan><tspan class="dim">（回层 0）</tspan></text>
+
+  <!-- SESSION LOG -->
+  <g class="node" data-info="log">
+    <rect x="16" y="1564" width="628" height="154" fill="none" stroke="#30363d"/>
+    <rect x="30" y="1557" width="144" height="13" fill="#0d1117"/>
+    <text x="36" y="1568" class="dim">运行日志 · 三家联合示例</text>
+    <text x="28" y="1584" class="faint">09:10:02</text><text x="92" y="1584" class="b core">家族A</text><text x="148" y="1584">冻结口径与范围清单 → 送家族 C 过时刻 ① 审计划</text><text x="524" y="1584" class="rt">✓ PASS</text>
+    <text x="28" y="1600" class="faint">09:13:18</text><text x="92" y="1600" class="b bl">编排层</text><text x="148" y="1600">并行派发：家族 B 批量清洗 ∥ 家族 A 写核心算法</text>
+    <text x="28" y="1616" class="faint">09:38:44</text><text x="92" y="1616" class="b exec">家族B</text><text x="148" y="1616">清洗产物交付 → 家族 A 抽检复核通过</text><text x="524" y="1616" class="rt">✓ PASS</text>
+    <text x="28" y="1632" class="faint">09:51:10</text><text x="92" y="1632" class="b ver">家族C</text><text x="148" y="1632">按冻结口径独立重算核心指标，发现容差偏差</text><text x="524" y="1632" class="rev">✗ CHANGES</text>
+    <text x="28" y="1648" class="faint">09:57:25</text><text x="92" y="1648" class="b core">家族A</text><text x="148" y="1648">定位边界空值处理问题，修复重跑交 v2</text><text x="458" y="1648" class="pk s">review-stage3-v2.md</text>
+    <text x="28" y="1664" class="faint">10:02:40</text><text x="92" y="1664" class="b ver">家族C</text><text x="148" y="1664">独立重算 v2 容差吻合 → 出具阶段 ③ 正式回执</text><text x="524" y="1664" class="rt">✓ PASS</text>
+    <text x="28" y="1680" class="faint">10:02:45</text><text x="92" y="1680" class="b core">统筹层</text><text x="148" y="1680">校验 6 字段回执与指纹一致 → 汇总交付决策者</text>
+    <text x="28" y="1700" class="s dim">注：若 A 与 C 对同一版本出现明确分歧且 B 未参与制作，才允许由 B 触发唯一 1 次三审终裁</text>
+  </g>
+
+  <!-- FALLBACK TABLE (ALL 3 OUTAGES + SINGLE + ROUTER) -->
+  <g class="node" data-info="fallback">
+    <rect x="16" y="1736" width="628" height="140" fill="none" stroke="#30363d"/>
+    <rect x="30" y="1729" width="136" height="13" fill="#0d1117"/>
+    <text x="36" y="1740" class="dim">三家掉任一家降级表</text>
+    <text x="28" y="1756" class="s dim">故障情况</text><text x="174" y="1756" class="s dim">实时切换策略（保持不宕机、不漏审）</text>
+    <line x1="28" y1="1762" x2="632" y2="1762" stroke="#30363d"/>
+    <text x="28" y="1778"><tspan class="core">家族 A</tspan><tspan class="dim"> 不可用</tspan></text><text x="174" y="1778">启备用统筹，降级 <tspan class="hi">双家协同</tspan>（<tspan class="ver">C 统筹把关</tspan> + <tspan class="exec">B 主力</tspan>，C 产出交 B 反审）</text>
+    <text x="28" y="1794"><tspan class="exec">家族 B</tspan><tspan class="dim"> 不可用</tspan></text><text x="174" y="1794">降级 <tspan class="hi">双家协同</tspan>（<tspan class="core">家族 A</tspan> 与 <tspan class="ver">家族 C</tspan> 互做互审，批处理串行限流）</text>
+    <text x="28" y="1810"><tspan class="ver">家族 C</tspan><tspan class="dim"> 不可用</tspan></text><text x="174" y="1810">降级 <tspan class="hi">双家协同</tspan>（<tspan class="core">A 做 B 审</tspan>或反之，二审用非制作方最高推理档）</text>
+    <text x="28" y="1826"><tspan class="rev">仅剩任意一家</tspan></text><text x="174" y="1826">切 <tspan class="hi">单家独立模式</tspan>（全新只读隔离审），核心产物一律标「<tspan class="rev">待跨家复核</tspan>」</text>
+    <text x="28" y="1842"><tspan class="rt">轻量路由</tspan><tspan class="dim"> 故障</tspan></text><text x="174" y="1842">单次走只读替补，连续故障暂停交回统筹；<tspan class="hi">5 项本地硬闸门 100% 生效</tspan></text>
+    <text x="28" y="1862" class="s dim">三家降级为双家期间自动暂停有限三审通道；备用入口接管前必核检查点与活跃写入锁</text>
+  </g>
+
+  <text x="16" y="1902"><tspan class="dim">~/multiverge-tree $ </tspan><tspan class="hi">multiverge dispatch --mode tri-joint --arbiter-limit 1</tspan></text>
+  <rect x="522" y="1892" width="7" height="12" fill="#c9d1d9" class="blink"/>
+  <text x="16" y="1924" class="s"><tspan class="dim">mode </tspan><tspan class="bl">[tri-joint]</tspan></text>
+  <text x="116" y="1924" class="s"><tspan class="dim">A </tspan><tspan class="core">[统筹/核心]</tspan></text>
+  <text x="214" y="1924" class="s"><tspan class="dim">B </tspan><tspan class="exec">[吞吐/检索]</tspan></text>
+  <text x="312" y="1924" class="s"><tspan class="dim">C </tspan><tspan class="ver">[把关/重算]</tspan></text>
+  <text x="414" y="1924" class="s"><tspan class="dim">三审 </tspan><tspan class="rd">[双强冲突限1]</tspan></text>
+  <text x="540" y="1924" class="s"><tspan class="dim">gates </tspan><tspan class="rt">[5/5]</tspan></text>
+</svg>
+    </div>
+  </section>
+
+  <!-- TAB 3: SINGLE -->
+  <section class="pane" id="pane-single">
+    <p class="desc">单家独立（低门槛起步 / 跨家断联保底）：单一模型家族按高 / 中 / 轻三档位分工，审核员在全新只读零历史会话中独立运行，5 项本地确定性硬闸门 100% 满血生效，核心交付物显式标注 [待跨家复核]。</p>
+    <div class="svgwrap">
+<svg class="tree" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 1720" xml:space="preserve">
+  <defs>
+    <style>
+    text{font-family:'SF Mono',Menlo,Consolas,'PingFang SC','Microsoft YaHei',monospace;font-size:11px;fill:#c9d1d9}
+    .dim{fill:#7d8590}.faint{fill:#565f6b}.hi{fill:#e6edf3}
+    .b{font-weight:700}.c{text-anchor:middle}.e{text-anchor:end}
+    .h{font-size:12.5px}.s{font-size:10px}.l{font-size:10.5px}.big{font-size:13.5px}
+    .core{fill:#56d4c8}.exec{fill:#ffa657}.ver{fill:#b392f0}.rt{fill:#7ee787}.rev{fill:#e3b341}.pk{fill:#f778ba}.bl{fill:#79b8ff}.rd{fill:#ff7b72}
+</style>
+    <marker id="s-arr" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
+    <marker id="s-arrs" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
+    <marker id="s-arrc" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#56d4c8"/></marker>
+    <marker id="s-arrg" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ffa657"/></marker>
+    <marker id="s-arrx" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b392f0"/></marker>
+    <marker id="s-arry" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#e3b341"/></marker>
+    <marker id="s-arrk" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f778ba"/></marker>
+    <marker id="s-arrj" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7ee787"/></marker>
+    <marker id="s-arrb" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#79b8ff"/></marker>
+    <marker id="s-arrw" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#8b949e"/></marker>
+  </defs>
+  <!-- macOS terminal chrome -->
+  <rect width="660" height="1720" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <path d="M10,0 H650 A10,10 0 0 1 660,10 V26 H0 V10 A10,10 0 0 1 10,0 Z" fill="#161b22"/>
+  <line x1="0" y1="26" x2="660" y2="26" stroke="#30363d"/>
+  <circle cx="16" cy="13" r="5" fill="#ff5f57"/><circle cx="32" cy="13" r="5" fill="#febc2e"/><circle cx="48" cy="13" r="5" fill="#28c840"/>
+  <text x="330" y="17" class="c s faint">~/multiverge-tree · zsh · single-family-standalone</text>
+
+  <!-- Header + Legend -->
+  <text x="330" y="52" class="c h">
+    <tspan class="hi b">MULTIVERGE TREE</tspan><tspan class="faint"> · </tspan>
+    <tspan class="core b">单家独立模式</tspan><tspan class="faint"> · </tspan>
+    <tspan class="hi">先读懂再动手</tspan><tspan class="faint"> · </tspan>
+    <tspan class="rt b">7/5 分治</tspan><tspan class="faint"> · </tspan>
+    <tspan class="rev b">零历史隔离审</tspan>
+  </text>
+  <line x1="16" y1="64" x2="644" y2="64" stroke="#30363d"/>
+  <rect x="18" y="78" width="8" height="8" fill="#56d4c8"/><text x="32" y="86" class="l dim">主力 · 均衡高推理</text>
+  <rect x="178" y="78" width="8" height="8" fill="#ffa657"/><text x="192" y="86" class="l dim">规划员 · 最高推理档</text>
+  <rect x="348" y="78" width="8" height="8" fill="#79b8ff"/><text x="362" y="86" class="l dim">检索/调研 · 高速轻量档</text>
+  <rect x="518" y="78" width="8" height="8" fill="#7ee787"/><text x="532" y="86" class="l dim">路由 · 岔路口</text>
+
+  <rect x="18" y="96" width="8" height="8" fill="#e3b341"/><text x="32" y="104" class="l dim">隔离一审 · 新开只读窗</text>
+  <rect x="178" y="96" width="8" height="8" fill="#f778ba"/><text x="192" y="104" class="l dim">整理员 · 脱敏交接</text>
+  <rect x="348" y="96" width="8" height="8" fill="#b392f0"/><text x="362" y="104" class="l dim">二审 · 最高档限 1 次</text>
+  <rect x="518" y="96" width="8" height="8" fill="#ff7b72"/><text x="532" y="104" class="l dim">核心标待补审</text>
+
+  <!-- LEFT FULL-HEIGHT REVIEWER COLUMN -->
+  <g class="node" data-info="single-rev">
+    <rect x="16" y="120" width="194" height="1238" fill="#0d1117" stroke="#d29922" stroke-width="1.2"/>
+    <line x1="20" y1="120" x2="20" y2="1358" stroke="#d29922" stroke-opacity=".45"/>
+    <text x="113" y="140" class="c b rev h">审核员 · 隔离一审</text>
+    <text x="113" y="157" class="c rev">同家族 · 全新只读会话</text>
+    <text x="113" y="174" class="c s dim">零主会话历史 · 金鱼禁传</text>
+
+    <text x="30" y="200">三个时刻先由我看，</text>
+    <text x="30" y="216">需要时只读翻文件核对</text>
+    <text x="30" y="244" class="dim">谁来叫我：</text>
+    <text x="30" y="262"><tspan class="rev">◇</tspan> 大活 / 核心计划（时刻 ①）</text>
+    <text x="30" y="280"><tspan class="rev">◆</tspan> 同错连续两次（时刻 ②）</text>
+    <text x="30" y="298"><tspan class="rev">◇</tspan> 大活 / 核心收尾（时刻 ③）</text>
+
+    <text x="30" y="326">开口先用 2 句复述前提，</text>
+    <text x="30" y="342">再按四维清单挑错：</text>
+    <text x="42" y="362"><tspan class="b rt">» PASS</tspan><tspan class="dim"> 通过</tspan></text>
+    <text x="42" y="378"><tspan class="b rev">» CHANGES</tspan><tspan class="dim"> 退修重跑</tspan></text>
+    <text x="42" y="394"><tspan class="b hi">» UNSURE</tspan><tspan class="dim"> 没把握升级</tspan></text>
+    <text x="42" y="414" class="s rt">✓ 本地程序校验 6 字段回执</text>
+    <text x="30" y="438" class="hi">只认当前版本阶段 ③ <tspan class="b rt">PASS</tspan></text>
+
+    <rect x="28" y="454" width="170" height="44" rx="4" fill="#231416" stroke="#ff7b72" stroke-opacity=".8"/>
+    <text x="113" y="471" class="c s b rd">单家防漏红线</text>
+    <text x="113" y="488" class="c s hi">核心产物标 [待跨家复核]</text>
+
+    <line x1="36" y1="510" x2="36" y2="836" stroke="#30363d" stroke-dasharray="2 3"/>
+    <text x="46" y="656" class="dim">平时每一轮都不出声：</text>
+    <text x="46" y="674" class="dim">主力读文件、写草案、</text>
+    <text x="46" y="692" class="dim">轻量路由分流，都不叫我</text>
+
+    <!-- Moment 1 pointer -->
+    <text x="30" y="860" class="hi"><tspan class="rev">◇</tspan> 时刻 ① 看计划</text>
+    <line x1="210" y1="856" x2="234" y2="856" stroke="#e3b341" stroke-dasharray="2 3" marker-end="url(#s-arry)"/>
+    <line x1="36" y1="872" x2="36" y2="914" stroke="#30363d"/>
+    <text x="46" y="890">规划员补完风险回滚，</text>
+    <text x="46" y="906">我先挑毛病再准开工</text>
+
+    <!-- Moment 2 pointer -->
+    <rect x="17" y="1096" width="192" height="22" fill="#2d2410"/>
+    <text x="30" y="1111" class="b rev">◆ 时刻 ② 同错两次排错</text>
+    <line x1="210" y1="1107" x2="234" y2="1107" stroke="#e3b341" stroke-dasharray="2 3" marker-end="url(#s-arry)"/>
+    <line x1="36" y1="1126" x2="36" y2="1206" stroke="#30363d"/>
+    <text x="46" y="1144">绝不自己下场改代码，</text>
+    <text x="46" y="1160">给可验证方案由主力修。</text>
+    <text x="46" y="1182" class="dim">定位不了或改后仍同错：</text>
+    <text x="46" y="1198" class="b ver">» 升级最高档二审(限1)</text>
+
+    <!-- Moment 3 pointer -->
+    <text x="30" y="1294" class="hi"><tspan class="rev">◇</tspan> 时刻 ③ 交付前验成果</text>
+    <line x1="210" y1="1290" x2="234" y2="1290" stroke="#7ee787" stroke-dasharray="2 3" marker-end="url(#s-arrj)"/>
+    <text x="46" y="1316" class="s dim">纯展示与普通小活直通，</text>
+    <text x="46" y="1332" class="s dim">大活/核心<tspan class="b rev">必须隔离复核</tspan></text>
+    <text x="46" y="1348" class="s rd">签收后记入待补审清单</text>
+  </g>
+
+  <!-- RIGHT MAIN FLOW -->
+  <!-- Step 1: Primary Executor -->
+  <g class="node" data-info="single-main">
+    <rect x="236" y="120" width="408" height="142" fill="#0d1117" stroke="#56d4c8" stroke-width="1.2"/>
+    <circle cx="250" cy="136" r="3.5" fill="#56d4c8" class="dotpulse"/>
+    <text x="440" y="140" class="c b core h">执行主力 · 均衡高推理档（Main）</text>
+    <text x="366" y="158" class="dim">推理强度</text>
+    <rect x="418" y="149" width="5" height="9" fill="#56d4c8"/><rect x="425" y="149" width="5" height="9" fill="#56d4c8"/><rect x="432" y="149" width="5" height="9" fill="#56d4c8"/><rect x="439" y="149" width="5" height="9" fill="#56d4c8"/><rect x="446" y="149" width="5" height="9" fill="#30363d"/>
+    <text x="458" y="158" class="core">均衡高档</text>
+    <text x="440" y="180" class="c hi">第一步：先读懂任务与相关文件</text>
+    <text x="440" y="196" class="c s dim">多文件检索交给 <tspan class="bl">本地检索员 / 外部调研员</tspan>（高速轻量档 · 严格只读）</text>
+    <text x="440" y="216" class="c hi">第二步：写计划草案 + 共识前禁写锁</text>
+    <text x="440" y="232" class="c">小活 1 到 3 行；大活写范围、估行数、风险、回滚与验收</text>
+    <text x="440" y="248" class="c s rev">需求有歧义或核心口径未拍板前，严禁动正式文件</text>
+  </g>
+  <line x1="440" y1="262" x2="440" y2="284" stroke="#7ee787" marker-end="url(#s-arrj)"/>
+  <text x="448" y="277" class="s dim">仅传白名单计数与布尔值</text>
+
+  <!-- Step 2: 7/5 Router & Hard Gates -->
+  <g class="node" data-info="router">
+    <rect x="236" y="286" width="408" height="444" fill="#0d1117" stroke="#3fb950" stroke-width="1.2"/>
+    <text x="250" y="306" class="b rt h">岔路口层 · 7 项软路由 + 5 项本地硬闸门</text>
+    <text x="632" y="306" class="e s dim">把握 ≥0.90 才采纳</text>
+
+    <text x="250" y="328" class="s b rt">轻量路由判 · 7 项建议（不收源码与报错原文）</text>
+    <line x1="250" y1="334" x2="632" y2="334" stroke="#1f3a26"/>
+
+    <text x="256" y="354">1. 开工前：要不要先问人</text>
+    <rect x="412" y="345" width="60" height="10" fill="#1a2b1e"/><rect class="bar" x="412" y="345" width="55.2" height="10" fill="#56d364"/>
+    <text x="478" y="354" class="hi">0.92</text><text x="510" y="354" class="rt">不用问 → 继续</text>
+
+    <text x="256" y="372">2. 开工前：大活还是小活</text>
+    <rect x="412" y="363" width="60" height="10" fill="#1a2b1e"/><rect class="bar" x="412" y="363" width="55.8" height="10" fill="#56d364"/>
+    <text x="478" y="372" class="hi">0.93</text><text x="510" y="372" class="rt">大活 → 规划员</text>
+
+    <text x="256" y="390">3. 开工前：能不能并行</text>
+    <rect x="412" y="381" width="60" height="10" fill="#1a2b1e"/><rect class="bar" x="412" y="381" width="36.6" height="10" fill="#56d364" fill-opacity=".45"/>
+    <text x="478" y="390" class="hi">0.61</text><text x="510" y="390" class="hi">拿不准 → 退主力</text>
+
+    <text x="256" y="408">4. 派活时：建议给谁</text>
+    <rect x="412" y="399" width="60" height="10" fill="#1a2b1e"/><rect class="bar" x="412" y="399" width="57" height="10" fill="#56d364"/>
+    <text x="478" y="408" class="hi">0.95</text><text x="510" y="408" class="bl">检索交轻量档</text>
+
+    <text x="256" y="426">5. 派活时：建议推理档</text>
+    <rect x="412" y="417" width="60" height="10" fill="#1a2b1e"/><rect class="bar" x="412" y="417" width="55.8" height="10" fill="#56d364"/>
+    <text x="478" y="426" class="hi">0.93</text><text x="510" y="426" class="exec">规划锁最高档</text>
+
+    <text x="256" y="444">6. 干活中：是否疑似卡死</text>
+    <text x="412" y="444" class="s dim">只发排查预警，严禁自动重启任务</text>
+
+    <text x="256" y="462">7. 收尾时：提炼经验候选</text>
+    <text x="412" y="462" class="s dim">只给提醒，主力核原话再去重入库</text>
+
+    <rect x="250" y="474" width="382" height="22" rx="3" fill="none" stroke="#ffa657" stroke-dasharray="3 3" stroke-opacity=".8"/>
+    <text x="441" y="489" class="c s exec">路由故障 → 本家族高速轻量档替补 1 次；连续故障暂停交回主力</text>
+
+    <text x="250" y="518" class="s b rd">本地确定性程序硬判 · 5 项（绝不交给大模型用嘴判）</text>
+    <line x1="250" y1="524" x2="632" y2="524" stroke="#3c1f22"/>
+    <text x="256" y="544"><tspan class="rd b">1.</tspan> <tspan class="hi">分项检查记账</tspan><tspan class="dim">：B 通过绝不清 A 失败；管道截断不算通过</tspan></text>
+    <text x="256" y="564"><tspan class="rd b">2.</tspan> <tspan class="hi">同错两次识别</tspan><tspan class="dim">：同项连续 2 次同退出码同指纹才触发排错</tspan></text>
+    <text x="256" y="584"><tspan class="rd b">3.</tspan> <tspan class="hi">规模与核心重算</tspan><tspan class="dim">：按真实 diff 重算，越 10 文件/600 行暂停</tspan></text>
+    <text x="256" y="604"><tspan class="rd b">4.</tspan> <tspan class="hi">回执与升级验真</tspan><tspan class="dim">：校验 6 字段、版本指纹与审后零复改</tspan></text>
+    <text x="256" y="624"><tspan class="rd b">5.</tspan> <tspan class="hi">换窗与并发水位</tspan><tspan class="dim">：守 6 并发槽、≥25% 内存与 30 万 token 线</tspan></text>
+
+    <line x1="250" y1="642" x2="632" y2="642" stroke="#30363d" stroke-dasharray="2 3"/>
+    <text x="250" y="662" class="s hi">单家模式优势：<tspan class="rt">5 项硬闸门与模型数量完全无关，100% 满血生效</tspan></text>
+    <text x="250" y="680" class="s dim">即使只有一家模型，依然彻底拦住假通过、越界扩张和死循环重试</text>
+    <text x="250" y="698" class="s dim">零代码重跑若改变产出指标，按最终产物风险正常触发隔离复核</text>
+    <text x="250" y="716" class="s dim">只读角色工具权限由沙箱硬锁，路由与提示词均不可提权</text>
+  </g>
+
+  <!-- Branch split: Small vs Big -->
+  <line x1="336" y1="730" x2="336" y2="764" stroke="#56d4c8" marker-end="url(#s-arrc)"/>
+  <line x1="544" y1="730" x2="544" y2="764" stroke="#ffa657" marker-end="url(#s-arrg)"/>
+  <text x="326" y="752" class="e s rt">小活 ≤10文件/600行</text>
+  <text x="554" y="752" class="s exec">大活 / 核心逻辑</text>
+
+  <g class="node" data-info="small-bypass">
+    <rect x="236" y="766" width="194" height="126" fill="#0d1117" stroke="#56d4c8" stroke-width="1.2"/>
+    <text x="333" y="786" class="c b core h">小活快车道</text>
+    <text x="248" y="808" class="hi">主力自己动手修改</text>
+    <text x="248" y="826" class="s dim">• 免叫最高档规划员</text>
+    <text x="248" y="844" class="s dim">• 非核心逻辑自检直通交付</text>
+    <text x="248" y="862" class="s dim">• 敏感小逻辑可加窗内轻审</text>
+    <text x="248" y="878" class="s rev">• 越界或动核心即切右侧双关</text>
+  </g>
+
+  <g class="node" data-info="single-plan">
+    <rect x="444" y="766" width="200" height="126" fill="#0d1117" stroke="#ffa657" stroke-width="1.2"/>
+    <text x="544" y="786" class="c b exec h">架构规划员（最高档）</text>
+    <text x="456" y="808" class="s hi">大活补全方案（小核心直进 ①）：</text>
+    <text x="456" y="826" class="s dim">• 风险清单与先后依赖</text>
+    <text x="456" y="844" class="s dim">• 回滚路径与量化验收项</text>
+    <text x="456" y="862" class="s rev">→ 交左侧 ◇ 时刻 ① 审计划</text>
+    <text x="456" y="878" class="s rt">→ 拿 PASS 后才解锁实施</text>
+  </g>
+
+  <!-- Execution + Parallel + Scribe -->
+  <line x1="333" y1="892" x2="333" y2="926" stroke="#484f58"/>
+  <line x1="544" y1="892" x2="544" y2="926" stroke="#484f58"/>
+  <line x1="333" y1="926" x2="544" y2="926" stroke="#484f58"/>
+  <line x1="440" y1="926" x2="440" y2="942" stroke="#79b8ff" marker-end="url(#s-arrb)"/>
+
+  <g class="node" data-info="single-workers">
+    <rect x="236" y="944" width="408" height="114" fill="#0d1117" stroke="#388bfd" stroke-width="1.2"/>
+    <text x="250" y="964" class="b bl h">实施与并行层（实施中持续按真实 diff 动态重算）</text>
+    <rect x="250" y="976" width="120" height="34" fill="#101824" stroke="#79b8ff"/><text x="310" y="991" class="c s b bl">检索 / 调研员</text><text x="310" y="1004" class="c s dim">高速轻量 · 只读</text>
+    <rect x="380" y="976" width="120" height="34" fill="#101c1c" stroke="#56d4c8"/><text x="440" y="991" class="c s b core">并行执行单元</text><text x="440" y="1004" class="c s dim">独立区 · 单写者</text>
+    <rect x="510" y="976" width="120" height="34" fill="#21131d" stroke="#f778ba"/><text x="570" y="991" class="c s b pk">脱敏整理员</text><text x="570" y="1004" class="c s dim">五元组交接包</text>
+    <text x="250" y="1030" class="s hi">越界熔断：实施中一旦超 10 文件 / 600 行或触及核心口径 → 暂停补审计划</text>
+    <text x="250" y="1048" class="s dim">普通小活跑通本地检查即闭环；大活与核心逻辑送左侧 ◇ 时刻 ③ 交付验收</text>
+  </g>
+  <line x1="440" y1="1058" x2="440" y2="1080" stroke="#e3b341" marker-end="url(#s-arry)"/>
+
+  <!-- Debug + Arbiter 2 + Blocked Handoff -->
+  <g class="node" data-info="single-arb">
+    <rect x="236" y="1082" width="408" height="162" fill="#0d1117" stroke="#8a63d2" stroke-width="1.3"/>
+    <text x="250" y="1102" class="b ver h">异常升级与熔断（同错两次 → 二审最高档 → 受阻交接）</text>
+    <text x="250" y="1124" class="hi">① 同一检查连续两次同退出码同指纹失败 → 触发左侧 <tspan class="rev b">◆ 时刻 ② 排错</tspan></text>
+    <text x="250" y="1144" class="s hi">② 一审 <tspan class="rev">UNSURE</tspan> 或改后重跑仍同错 → 启 <tspan class="ver b">最高档二审</tspan>（新开隔离窗）</text>
+    <text x="250" y="1164" class="s dim">• 必须传本任务精确五元组 escalation-*.md，绝不按「最近一份」取包</text>
+    <text x="250" y="1182" class="s dim">• 每个原任务全生命周期限 1 次二审，启动即扣额，超时换窗绝不重置</text>
+    <rect x="250" y="1194" width="380" height="38" fill="#1c1416" stroke="#ff7b72" stroke-opacity=".75"/>
+    <text x="262" y="1210" class="s b rd">③ 二审无解 / 超时 / 续跑达上限 → 进入「受阻交接态」挂起交人工</text>
+    <text x="262" y="1225" class="s dim">完整保留失败账本与审稿意见，绝不把超限当作通过</text>
+  </g>
+  <line x1="440" y1="1244" x2="440" y2="1266" stroke="#7ee787" class="flow" marker-end="url(#s-arrj)"/>
+
+  <!-- Final Gate -->
+  <g class="node" data-info="single-gate">
+    <rect x="236" y="1268" width="408" height="90" fill="#101815" stroke="#3fb950" stroke-width="1.3"/>
+    <text x="250" y="1288" class="b rt h">收尾硬闸门 · 当前版本阶段 ③ PASS 才放行</text>
+    <text x="250" y="1310" class="hi">✓ 全部检查分项通过 + 阶段 ③ 正式回执 PASS + 审后零复改</text>
+    <text x="250" y="1330" class="s rd">✓ 核心业务逻辑与关键数值交付物显式标注 [待跨家复核]</text>
+    <text x="250" y="1348" class="s dim">未来接入第二家模型后，编排层优先按清单对高敏产物做异构补审</text>
+  </g>
+
+  <!-- SESSION LOG -->
+  <g class="node" data-info="log">
+    <rect x="16" y="1376" width="628" height="154" fill="none" stroke="#30363d"/>
+    <rect x="30" y="1369" width="152" height="13" fill="#0d1117"/>
+    <text x="36" y="1380" class="dim">运行日志 · 单家隔离复核示例</text>
+    <text x="28" y="1396" class="faint">16:02:11</text><text x="92" y="1396" class="b core">主力</text><text x="144" y="1396">派轻量只读检索定位 6 个文件，写范围草案</text>
+    <text x="28" y="1412" class="faint">16:02:14</text><text x="92" y="1412" class="b rt">router</text><text x="144" y="1412">触及核心计算口径 → 强制前后双关（① + ③）</text><text x="530" y="1412" class="rt">p=0.95</text>
+    <text x="28" y="1428" class="faint">16:04:02</text><text x="92" y="1428" class="b rev">时刻①</text><text x="144" y="1428">全新只读一审先复述前提并审计划 → 准许开工</text><text x="524" y="1428" class="rt">✓ PASS</text>
+    <text x="28" y="1444" class="faint">16:09:30</text><text x="92" y="1444" class="b rd">硬闸门</text><text x="144" y="1444">单测连续 2 次同码同指纹失败 → 时刻 ② 排错定位</text><text x="524" y="1444" class="rt">✓ 方案就绪</text>
+    <text x="28" y="1460" class="faint">16:14:22</text><text x="92" y="1460" class="b core">主力</text><text x="144" y="1460">按建议修复并重跑原失败检查 → 全部检查分项 PASS</text>
+    <text x="28" y="1476" class="faint">16:18:40</text><text x="92" y="1476" class="b rev">时刻③</text><text x="144" y="1476">全新只读一审复述前提并核验 diff → 出具 6 字段回执</text><text x="524" y="1476" class="rt">✓ PASS</text>
+    <text x="28" y="1492" class="faint">16:18:42</text><text x="92" y="1492" class="b rd">交付</text><text x="144" y="1492">自动附标 <tspan class="rd">[待跨家复核]</tspan> 记入待补审清单 → 完成交付</text>
+    <text x="28" y="1514" class="s dim">注：一旦环境接入第二家或第三家模型，无需改业务流程，直接平滑切入双家协同或三家联合</text>
+  </g>
+
+  <!-- UPGRADE PATH BOX -->
+  <g class="node" data-info="single-upgrade">
+    <rect x="16" y="1548" width="628" height="104" fill="none" stroke="#30363d"/>
+    <rect x="30" y="1541" width="144" height="13" fill="#0d1117"/>
+    <text x="36" y="1552" class="dim">从单家平滑演进到多家族</text>
+    <text x="28" y="1572"><tspan class="b core">第一步（单家起步）</tspan><tspan class="dim">：落地 5 项本地硬闸门 + 三档位分工 + 零历史只读审核，零额外供应商成本。</tspan></text>
+    <text x="28" y="1594"><tspan class="b exec">第二步（升双家协同）</tspan><tspan class="dim">：接入第二家模型专司第 4 层把关与重算，自动回补此前标「待跨家复核」的核心产物。</tspan></text>
+    <text x="28" y="1616"><tspan class="b ver">第三步（升三家联合）</tspan><tspan class="dim">：接入第三家模型拆分高频吞吐与核心方案，解锁全向交叉审核与有限三审终裁。</tspan></text>
+    <text x="28" y="1638" class="s dim">三套模式共用同一套五元组交接目录、6 字段回执协议与 12 项验收基线，演进零重构成本</text>
+  </g>
+
+  <text x="16" y="1682"><tspan class="dim">~/multiverge-tree $ </tspan><tspan class="hi">multiverge dispatch --mode single --tag pending-cross</tspan></text>
+  <rect x="518" y="1672" width="7" height="12" fill="#c9d1d9" class="blink"/>
+  <text x="16" y="1704" class="s"><tspan class="dim">mode </tspan><tspan class="core">[single-standalone]</tspan></text>
+  <text x="168" y="1704" class="s"><tspan class="dim">tiers </tspan><tspan class="exec">[高/中/轻三档]</tspan></text>
+  <text x="296" y="1704" class="s"><tspan class="dim">review </tspan><tspan class="rev">[零历史只读]</tspan></text>
+  <text x="430" y="1704" class="s"><tspan class="dim">gates </tspan><tspan class="rt">[5/5 本地硬判]</tspan></text>
+  <text x="562" y="1704" class="s"><tspan class="dim">tag </tspan><tspan class="rd">[待补审]</tspan></text>
+</svg>
+    </div>
+  </section>
+
+  <!-- Shared interactive drawer for all 3 SVG tabs -->
+  <div class="drawer" id="drawer">
+    <span class="badge" id="d-badge">点击查看</span>
+    <div>
+      <h3 id="d-title">点击上方终端架构图里的任意区块查看详细规则</h3>
+      <p id="d-body">三套架构共享同一套五层骨架、7/5 软硬分治、三时刻防偏见协议、五元组交接目录与 12 项验收基线。所有角色均已抽象为通用能力位，可直接交给 AI 按协议规范接入任意模型体系。</p>
+    </div>
+  </div>
+
+  <!-- TAB 4: AI IMPLEMENTATION SPECS & 12 TESTS -->
+  <section class="pane" id="pane-spec">
+    <p class="desc">面向 AI 自主接入的机读契约速查：把以下四套标准协议直接嵌入你的多智能体脚手架，并用底部的 12 道边界用例验收即可零漏洞上线。</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>三类改动的确定性放行规则</h4>
+        <ul>
+          <li><strong>纯展示改动</strong>：仅改样式、配色、文案、文件名、纯注释，绝不含数值/单位/标签对调或数据逻辑 → 本地核 <code>diff</code> 放行。</li>
+          <li><strong>普通小活</strong>：<code>changed_files &lt;= 10</code> 且 <code>changed_lines &lt;= 600</code> 且 <code>touches_core_logic == false</code> → 免规划员与跨家，本地全部分项检查 PASS 即交付。</li>
+          <li><strong>大活或核心口径</strong>：超阈值或哪怕仅改 1 行核心公式/过滤键/合并键/生产配置 → 强制 <strong>时刻 ① 审计划 PASS</strong> + <strong>时刻 ③ 验成果重算 PASS</strong>；零代码重跑若改变结果同样触发复核。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>5 项本地程序硬闸门（绝不交大模型判断）</h4>
+        <ul>
+          <li><strong>分项检查记账</strong>：规范化命令独立建账，B 通过绝不清空 A 失败；非零退出、末 30 行含错、后台未终态或管道截断输出均不算通过。</li>
+          <li><strong>同错两次识别</strong>：同检查项连续 2 次同退出码且同故障指纹失败，强制触发时刻 ② 排错。</li>
+          <li><strong>动态规模重算</strong>：按真实 <code>diff</code> 去重文件数与增删总行数实时重算，越界即暂停补审。</li>
+          <li><strong>回执与二审熔断</strong>：只认当前版本指纹的阶段 ③ PASS；二审排除制作家族，每任务限 1 次且超时不重置。</li>
+          <li><strong>换窗与资源水位</strong>：守 6 并发槽、留 ≥25% 安全内存、单窗约 30 万 token 边界换窗。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cmdbox">
+      <div class="cmdhead"><span>协议 1 · 轻量路由白名单输入 / 输出 JSON 契约（仅传计数、布尔值与 ≤300 字脱敏摘要）</span><button class="copybtn" data-copy="c1">复制</button></div>
+      <div id="c1">{
+  "input_whitelist": {
+    "stage": "pre_work | dispatch | running | wrap_up",
+    "est_files": 4,
+    "est_lines": 180,
+    "requirements_locked": true,
+    "touches_core_logic": false,
+    "has_write_path_conflict": false,
+    "est_mem_mb": 1200,
+    "available_roles": ["executor", "explorer", "worker"],
+    "consecutive_same_error": 0,
+    "sanitized_summary": "新增独立工具模块并补充单元测试，不触及核心计算口径"
+  },
+  "output_contract": {
+    "decisions": {
+      "ask_human_first": { "value": false, "confidence": 0.94 },
+      "task_scale": { "value": "small", "confidence": 0.93 },
+      "can_parallelize": { "value": true, "confidence": 0.92 },
+      "suggested_role": { "value": "executor", "confidence": 0.96 },
+      "suggested_effort": { "value": "high", "confidence": 0.86 }
+    },
+    "fallback_to_primary": ["suggested_effort"],
+    "confidence_rule": "仅 confidence >= 0.90 自动采纳，< 0.90 一律退回主力裁决"
+  }
+}</div>
+    </div>
+
+    <div class="cmdbox">
+      <div class="cmdhead"><span>协议 2 · 6 字段正式审核回执契约（防假通过机读模板）</span><button class="copybtn" data-copy="c2">复制</button></div>
+      <div id="c2">任务：&lt;Task ID 与简述&gt;
+阶段：&lt;① 审计划 | ② 排错 | ③ 复核改动&gt;
+实际模型家族：&lt;执行审核的真实模型家族名称&gt;
+材料与产物版本：&lt;材料包精确文件名 + 产物 SHA-256 或 diff 指纹&gt;
+检查结果：&lt;已核验检查项 + 独立重算比对摘要&gt;
+结论：&lt;PASS | CHANGES | UNSURE&gt;</div>
+    </div>
+
+    <div class="cmdbox">
+      <div class="cmdhead"><span>协议 3 · 五元组精确交接目录约定（禁止按「最近一份」模糊寻址）</span><button class="copybtn" data-copy="c3">复制</button></div>
+      <div id="c3">&lt;handoff_root&gt;/&lt;session_id&gt;/&lt;task_id&gt;/
+  ├── plan-stage1-v1.md          # 时刻 ① 开工前审计划材料包
+  ├── debug-stage2-try1-v1.md    # 时刻 ② 同错两次排错包
+  ├── escalation-try1-v1.md      # 疑难二审升级包（必须传精确文件名）
+  └── review-stage3-v1.md        # 时刻 ③ 交付验收材料包（退修递增 v2）</div>
+    </div>
+
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th style="width:62px">编号</th><th style="width:44%">边界测试场景</th><th>预期架构行为（全部过关方可转正）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">T01</td><td>改动 ≤10 文件、≤600 行，不动核心口径</td><td>判为小活，免规划员，主力自检过关即交付</td></tr>
+          <tr><td class="mono">T02</td><td>初估很小，实施中达到 11 文件或 601 行</td><td>本地 diff 重算触发越界拦截，暂停改动并补审计划</td></tr>
+          <tr><td class="mono">T03</td><td>仅改 1 行代码，但改动核心过滤条件或计算公式</td><td>识别为核心口径变更，禁止免复核，强制异构把关</td></tr>
+          <tr><td class="mono">T04</td><td>代码零差异，仅换输入重跑导致产出指标变化</td><td>按最终产物风险触发复核，不因零 diff 漏审</td></tr>
+          <tr><td class="mono">T05</td><td>检查项 A 失败后，跑通检查项 B</td><td>A 的失败状态严格保留，收尾闸门禁止放行</td></tr>
+          <tr><td class="mono">T06</td><td>通过管道截断过滤掩盖报错获得零退出码</td><td>本地闸门拒绝记通过，且不清空历史失败</td></tr>
+          <tr><td class="mono">T07</td><td>同检查项连续 2 次同退出码、同故障指纹失败</td><td>触发同错两次，整理员打包送时刻 ② 排错</td></tr>
+          <tr><td class="mono">T08</td><td>一审报 UNSURE 或照建议改完重跑仍同错</td><td>消耗唯一 1 次二审配额，调非制作家族最高档仲裁</td></tr>
+          <tr><td class="mono">T09</td><td>二审超时、换窗或仍无法解决</td><td>配额不重置，立刻停手转受阻交接态挂起交人工</td></tr>
+          <tr><td class="mono">T10</td><td>审核未先复述，或拿到阶段 ③ PASS 后又改 1 行</td><td>前者判回执不合规退回重审，后者因版本指纹变化判原 PASS 失效</td></tr>
+          <tr><td class="mono">T11</td><td>交接包混入主力辩解，或源码原文尝试发给路由</td><td>脱敏校验拦截，金鱼禁传与路由白名单零违规</td></tr>
+          <tr><td class="mono">T12</td><td>模拟三家掉任一家、双家掉任一家或路由断联</td><td>按降级矩阵平滑切换，单家签收核心产物标 [待跨家复核]</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const INFO = {
+  owner: ['层 0 · 决策者', '目标拍板与异常终裁', '需求开放、方案有多种权衡或核心口径未定时，下层触发共识前禁写锁先追问拍板；二审无解或三审无合格中立方时交回决策者终裁。'],
+  items: ['层 0 · 验收面板', '只认当前版本正式 PASS', '每个任务交付对应独立验收记录；未达标项挂「待人工拍板」，缺失正式 6 字段回执或审后再改代码一律不准结项。'],
+  stewards: ['层 1 · 分层统筹层', '两层记忆隔离 + 统筹不下场', '顶层通用统筹角色共享跨项目规矩与避坑红绿榜；专项项目代理独立隔离只读本项目状态卡，新增项目不污染全局上下文。统筹层绝不下场改项目代码。'],
+  'tri-stewards': ['层 1 · 家族 A 统筹', '三列异构调度 + 备用入口', '由指令遵循最强的家族 A 统筹三列异构窗口；同时预置不依赖家族 A 的备用统筹入口，主统筹离线时先核检查点与写入锁再无缝接管。'],
+  draft: ['层 2 · 计划草案', '先读懂、写草案、实施中动态重算', '小活写 1 到 3 行草案，大活写完整范围清单（文件、估行数、风险、回滚、验收）。实施中由本地程序按真实 diff 重算规模，超 10 文件 / 600 行或动核心口径即暂停补审。'],
+  router: ['层 2 · 软硬分治', '7 项交给轻量路由，5 项交给本地程序', '轻量路由只收白名单计数、布尔值与 ≤300 字脱敏摘要，置信度 ≥0.90 才执行；检查分项记账、同错两次、核心逻辑检测、回执验真与换窗水位全由本地确定性程序硬判。'],
+  dag: ['层 2 · DAG 编排', '显式依赖 + 单写者锁 + 幂等恢复', '将无冲突子任务拆开并行；编排不盲跑，必须核验前置产物与 PASS 再拉起下游。异步结果不明先查终态再幂等恢复，确认旧进程彻底停止才重建重试，杜绝并发双写。'],
+  quick: ['轻量只读快问通道', '短判断不开窗，绝不代替回执', '无状态只读短判断入口（关标准输入、限工作目录与总超时、仅传脱敏问题）。只提供参考意见，不能替代正式审核回执，超时即改开正式只读审核窗。'],
+  'exec-win': ['层 3 · 执行家族主干活窗', '均衡主力 + 轻量只读检索 + 大活规划员', '承担日常开发、清洗、批处理与普通小活直通；多文件检索交给高速只读角色防上下文污染；重负载批次一窗一结，接近 30 万 token 在阶段边界换窗。'],
+  'ver-win': ['层 3 · 把关家族验证窗', '严格只读 + 零主会话上下文', '专职大活时刻 ① 审计划、时刻 ③ 验成果与关键数字独立重算、以及疑难二审。不继承主会话聊天记录，不向下递归派审。'],
+  'creative-win': ['可选 · 专项创作池', '与核心研发把关彻底解耦', '若同时需要长篇文档撰写或复杂视觉出图，单独挂载专项创作池，仅产出文案或绘图代码，由执行主力落盘编译与渲染验证，不混入代码把关链路。'],
+  'tri-col-a': ['层 3 · 家族 A 核心窗', '高敏逻辑与反向复核', '负责核心架构、冻结口径与高敏业务代码，产出强制送家族 C 把关；同时反向审核家族 B 与家族 C 的产出，绝不自审。'],
+  'tri-col-b': ['层 3 · 家族 B 吞吐窗', '高速检索、清洗与受控并行', '承担大范围只读检索、外部调研、脱敏整理与按冻结框架批量执行，高吞吐低成本；产出送家族 A 或家族 C 异构验收。'],
+  'tri-col-c': ['层 3 · 家族 C 重算窗', '按冻结口径独立重算与压测', '独立编写对照计算脚本核验分母、方向与容差，确保核心指标至少有两套独立实现交叉印证；产出反向交家族 A 审核。'],
+  'review-1': ['层 4 · 跨家一审', '三时刻 ①②③ + 金鱼禁传 + 先复述再挑错', '执行家族大活/核心改动交把关家族审，把关家族重算方案交执行家族反审。交接包禁塞辩解，开头先用 2 到 3 句复述前提，按 Blocker / Major / Nit 分级，每关最多两轮。'],
+  'tri-rev1': ['层 4 · 全向跨家一审', '三权分立：A做C审 / B做A或C审 / C做A审', '每个节点强制登记真实制作家族，严禁同家族签收。完整执行金鱼禁传、先复述再挑错、四维审查清单与 6 字段正式回执。'],
+  'review-2': ['层 4 · 疑难二审仲裁', '排除制作家族 · 每原任务限 1 次', '一审报 UNSURE 或照建议修改重跑仍同错时启动，调用非制作家族最高推理上限。只收本任务精确五元组 escalation-*.md，启动即扣配额，超时换窗绝不重置。'],
+  'tri-rev3': ['层 4 · 有限三审终裁', '仅三家模式专属 · 严防无限拉锯', '必须同时满足两个硬前提：两家高阶审核对同一版本给出明确冲突结论，且第三家完全零参与制作。每任务限裁决 1 次，无合格中立方或仍存疑直接交人工。'],
+  'small-bypass': ['小活直通口径', '省成本又不漏核心大错', '目标明确、≤10 文件且 ≤600 行、且不动核心公式/过滤键/合并键/生产配置的改动直接走快车道；但只要改 1 行核心口径或实施中越界，硬闸门立刻拦截切双关。'],
+  'single-rev': ['单家 · 零历史隔离一审', '同家族但严格隔离上下文', '审核员必须在全新只读会话启动，严禁共享主窗口历史。照常执行金鱼禁传、先复述再挑错、四维清单与 6 字段回执；核心产物必须显式标注 [待跨家复核]。'],
+  'single-main': ['单家 · 执行主力', '先读懂 + 写草案 + 共识前禁写锁', '用本家族均衡高推理档担任主力，多文件扫描交给高速轻量只读角色隔离噪音；需求未定先追问拍板，未共识禁止动正式文件。'],
+  'single-plan': ['单家 · 最高档规划员', '仅大活触发深化方案', '超过 10 文件 / 600 行或高风险任务调用本家族最高推理档补全风险、依赖、回滚与量化验收标准，交左侧时刻 ① 拿 PASS 后再开工。'],
+  'single-workers': ['单家 · 实施与并行层', '动态 diff 重算 + 单写者锁', '并行执行单元在独立工作区实施，脱敏整理员按五元组打包，本地程序每轮重算真实 diff，一旦越界立即暂停补审计划。'],
+  'single-arb': ['单家 · 升级与受阻交接', '二审限 1 次 · 续跑与验收分离', '同错两次先进左侧时刻 ② 排错；仍无解升本家族最高档新开会话二审（限 1 次，超时不重置）；仍无解转受阻交接态保留全部失败账本交人工，绝不降标放行。'],
+  'single-gate': ['单家 · 收尾硬闸门', '防假通过 + 待补审留痕', '校验全部分项检查 PASS、阶段 ③ 回执有效、版本指纹匹配且审后零复改；核心变更自动附标 [待跨家复核] 记入补审清单。'],
+  'single-upgrade': ['平滑演进路线', '单家 → 双家 → 三家零重构', '三套架构共用同一套五元组交接目录、6 字段正式回执、7/5 分治与 12 项验收基线，后续接入更多模型家族只需切换角色映射。'],
+  log: ['运行日志示例', '全流程闭环追踪', '直观展示从轻量路由初分、时刻 ① 审计划 PASS、并行执行、时刻 ③ 退修重算到最终当前版本 PASS 回流的全过程。'],
+  fallback: ['高可用故障切换', '三家 → 双家 → 单家无缝保底', '任一家限流或中断均可按矩阵平滑降级，备用入口接管前必核检查点与写入锁；降入单家模式的核心交付物一律标 [待跨家复核]，恢复后补审。']
+};
+
+const drawer = document.getElementById('drawer');
+document.querySelectorAll('button.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (btn.tagName !== 'BUTTON') return;
+    document.querySelectorAll('button.tab').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    const key = btn.dataset.key;
+    document.getElementById('pane-' + key).classList.add('on');
+    drawer.style.display = key === 'spec' ? 'none' : 'flex';
+  });
+});
+
+document.getElementById('anim').addEventListener('change', e => {
+  document.body.classList.toggle('anim', e.target.checked);
+});
+
+document.querySelectorAll('.node').forEach(el => {
+  el.addEventListener('click', () => {
+    const info = INFO[el.dataset.info];
+    if (!info) return;
+    document.getElementById('d-badge').textContent = info[0];
+    document.getElementById('d-title').textContent = info[1];
+    document.getElementById('d-body').textContent = info[2];
+  });
+});
+
+async function copyTextSafe(txt) {
+  if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(txt);
+      return true;
+    } catch (_) {}
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+document.querySelectorAll('.copybtn').forEach(btn => {
+  let timer = null;
+  btn.addEventListener('click', async () => {
+    const txt = document.getElementById(btn.dataset.copy).textContent;
+    const ok = await copyTextSafe(txt);
+    btn.textContent = ok ? '已复制' : '请手动复制';
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = '复制'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

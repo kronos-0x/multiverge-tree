@@ -1,71 +1,71 @@
-# 05 · 异常熔断状态机、高可用切换与 12 项验收基线
+# 05 · Circuit-Breaker State Machine, Failover Matrix & 12 Acceptance Baselines
 
-> 上一节：[04 · 三时刻审核与正式回执](./04-review-and-receipts.md) · 返回总览：[README.md](../README.md)
+> **English** | [简体中文](./zh-CN/05-failover-and-testing.md) · Prev: [04 · Review & Receipts](./04-review-and-receipts.md) · Overview: [README.md](../README.md)
 
-## 1. 排错、二审熔断与受阻交接状态机
+## 1. Debug, 2nd-Line Arbitration & Blocked-Handoff State Machine
 
 ```mermaid
 stateDiagram-v2
-    state "实施与本地检查" as S_RUN
-    state "全部检查通过" as S_ALLOK
-    state "首次失败" as S_FAIL1
-    state "同错两次触发" as S_FAIL2
-    state "时刻 ② 一审排错" as S_R2
-    state "二审仲裁（限 1 次）" as S_ARB2
-    state "三审终裁（仅三家冲突）" as S_ARB3
-    state "时刻 ③ 交付验收与重算" as S_R3
-    state "受阻交接 / 人工挂起" as S_HOLD
+    state "Implement & Local Checks" as S_RUN
+    state "All Itemized Checks PASS" as S_ALLOK
+    state "First Failure" as S_FAIL1
+    state "Consecutive Same Error (2x)" as S_FAIL2
+    state "Moment 2 · 1st-Line Debug" as S_R2
+    state "2nd-Line Arbiter (Max 1)" as S_ARB2
+    state "3rd-Line Tie-Breaker (Tri Only)" as S_ARB3
+    state "Moment 3 · Delivery Audit & Recalc" as S_R3
+    state "Blocked Handoff / Human Hold" as S_HOLD
 
     [*] --> S_RUN
-    S_RUN --> S_ALLOK : 所有检查项 PASS
-    S_RUN --> S_FAIL1 : 检查项 A 失败
-    S_FAIL1 --> S_RUN : 主力自修并重跑 A
-    S_RUN --> S_FAIL2 : 同一项 A 连续两次同码同标记失败
-    S_FAIL2 --> S_R2 : 脱敏排错包送独立审核
-    S_R2 --> S_RUN : 返回修复方案 → 改后重跑 A
-    S_R2 --> S_ARB2 : 一审 UNSURE 或改后重跑 A 仍同错
-    S_ARB2 --> S_RUN : 消耗唯一 1 次二审配额 → 返回方案
-    S_ARB2 --> S_ARB3 : 仅三家模式双强冲突且第三家未制作
-    S_ARB2 --> S_HOLD : 二审无解 / 超时 / 配额用尽
-    S_ARB3 --> S_RUN : 终裁定位方案
-    S_ARB3 --> S_HOLD : 仍无解或无合格中立方
-    S_ALLOK --> S_R3 : 脱敏交付包送独立复核
-    S_R3 --> [*] : 当前版本阶段 ③ PASS 交付
-    S_R3 --> S_RUN : CHANGES 退修（最多两轮）
-    S_R3 --> S_HOLD : 两轮未收敛或回执异常
-    S_HOLD --> [*] : 保留完整验收现场，挂起交人工拍板
+    S_RUN --> S_ALLOK : All check items PASS
+    S_RUN --> S_FAIL1 : Check A fails
+    S_FAIL1 --> S_RUN : Executor fixes & reruns A
+    S_RUN --> S_FAIL2 : Check A fails 2x with same exit code & signature
+    S_FAIL2 --> S_R2 : Sanitized debug package to verifier
+    S_R2 --> S_RUN : Fix plan returned -> patch & rerun A
+    S_R2 --> S_ARB2 : Reviewer UNSURE or same error persists after fix
+    S_ARB2 --> S_RUN : Consume 1/1 arbiter quota -> fix plan
+    S_ARB2 --> S_ARB3 : Tri mode high-tier conflict & 3rd family zero-edit
+    S_ARB2 --> S_HOLD : Unresolved / timeout / quota exhausted
+    S_ARB3 --> S_RUN : Final tie-breaker ruling
+    S_ARB3 --> S_HOLD : Still unresolved or no neutral family
+    S_ALLOK --> S_R3 : Sanitized delivery package to verifier
+    S_R3 --> [*] : Current-version Stage 3 PASS delivered
+    S_R3 --> S_RUN : CHANGES rework (max 2 rounds)
+    S_R3 --> S_HOLD : 2 rounds fail to converge or invalid receipt
+    S_HOLD --> [*] : Preserve full ledger & hand off to human
 ```
 
-- **二审一次配额不重置**：启动即登记配额，超时或换窗绝不重置。
-- **续跑上限与验收状态分离**：每条未满足门禁每轮最多拦截自动续跑 1 次；仍未通过转入 `blocked_handoff`，完整保留失败账本与审稿意见，绝不降标放行，超 6 小时无新活动自动过期归档记日志。
+- **Non-Resetting 1-Shot Arbiter Quota**: Quota is debited immediately upon dispatching the 2nd-line arbiter; timeouts and context-window switches never reset it.
+- **Separation of Continuation Cap and Acceptance Verdict**: Each unmet gate blocks automatic continuation at most once per cycle. If still unsatisfied, the task transitions to `blocked_handoff` preserving the full failure ledger and review notes. Standards are never lowered; tasks inactive for more than 6 hours expire and archive with logs.
 
-## 2. 高可用故障切换矩阵（三家 → 双家 → 单家）
+## 2. High-Availability Failover Matrix (Tri -> Dual -> Single)
 
-| 当前模式 | 故障情形 | 实时切换策略 | 签收与补审规矩 |
+| Active Mode | Outage Scenario | Real-Time Failover Strategy | Sign-Off & Backfill Policy |
 |---|---|---|---|
-| **三家联合** | 家族 A（统筹核心）不可用 | 降级为 **双家协同**：启预置备用统筹入口，家族 C 接统筹把关，家族 B 主力执行；C 产出交 B 反审 | 接管前核验未结 DAG 与写入锁；维持异构签收 |
-| **三家联合** | 家族 B（高频执行）不可用 | 降级为 **双家协同**：家族 A 与家族 C 互做互审，批处理任务串行限流接管 | 暂停三审通道；维持异构签收 |
-| **三家联合** | 家族 C（独立把关）不可用 | 降级为 **双家协同**：家族 A 与家族 B 互做互审，二审用非制作方最高推理档 | 暂停三审通道；维持异构签收 |
-| **双家协同** | 把关家族不可用 | 降级为 **单家独立**：执行家族新开只读零历史会话暂代 ①②③，二审用本家族最高档 | 核心口径与关键数字产物一律标 **`[待跨家复核]`** |
-| **双家协同** | 执行家族不可用 | 角色反转或切 **把关单机版**：原把关家族接管统筹开发，若执行家族轻量只读档仍可用则反审，否则单机运行 | 先核检查点与单写者锁；单家签收标 **`[待跨家复核]`** |
-| **任意模式** | 仅剩任意一家可用 | 切入 **单家独立模式**：家族内高/中/轻三档分工 + 隔离只读新会话审 | 核心变更标 **`[待跨家复核]`**，进补审清单 |
-| **任意模式** | 轻量路由模型不可用 | 单次故障启只读替补兜底 1 次；连续故障暂停路由，7 项软建议交回主力 | 5 项本地硬闸门 100% 照常生效 |
+| **Tri-Family** | Family A (Orchestration & Core) unavailable | Degrade to **Dual-Family**: activate standby coordinator; Family C assumes orchestration & audit, Family B executes; C's outputs counter-reviewed by B | Verify open DAG nodes & write locks before takeover; cross-family sign-off intact |
+| **Tri-Family** | Family B (High-Throughput Execution) unavailable | Degrade to **Dual-Family**: Family A and Family C cross-build and cross-review; serialize and throttle batch tasks | Suspend 3rd-line tie-breaker; cross-family sign-off intact |
+| **Tri-Family** | Family C (Independent Audit) unavailable | Degrade to **Dual-Family**: Family A and Family B cross-build and cross-review; 2nd-line arbiter uses non-producer max tier | Suspend 3rd-line tie-breaker; cross-family sign-off intact |
+| **Dual-Family** | Verifier Family unavailable | Degrade to **Single-Family**: Execution Family launches fresh read-only zero-history sessions for Moments 1, 2, and 3; 2nd-line uses own max tier | Core logic & key metric deliverables must carry **`[PENDING_CROSS_FAMILY_REVIEW]`** |
+| **Dual-Family** | Execution Family unavailable | Flip roles or run **Verifier Standalone**: Verifier Family takes over orchestration & coding (counter-reviewed by Execution fast read-only tier if available, else standalone) | Audit checkpoints & single-writer locks first; single-family sign-off carries **`[PENDING_CROSS_FAMILY_REVIEW]`** |
+| **Any Mode** | Only one model family remains available | Switch to **Single-Family Standalone**: intra-family High/Balanced/Fast tier split + fresh read-only isolated review | Tag core changes **`[PENDING_CROSS_FAMILY_REVIEW]`** for the backfill queue |
+| **Any Mode** | Lightweight Router unavailable | Single outage triggers 1 read-only fast-tier fallback; repeated outages suspend router and hand 7 soft decisions back to Primary Executor | All 5 local deterministic hard gates remain 100% active |
 
-## 3. 十二项必测验收基线
+## 3. Twelve Mandatory Acceptance Baselines
 
-机读清单同步存放于 [`../templates/acceptance-checklist.json`](../templates/acceptance-checklist.json)：
+Machine-readable version stored in [`../templates/acceptance-checklist.json`](../templates/acceptance-checklist.json):
 
-| 编号 | 边界测试场景 | 预期架构行为 |
+| ID | Boundary Test Scenario | Expected Architecture Behavior |
 |---|---|---|
-| T01 | 改动 ≤10 文件、≤600 行，不动核心逻辑 | 判定为小活，免规划员，主力自检过关即交付 |
-| T02 | 初始预估小，实施中达到 11 文件或 601 行 | 本地 `diff` 重算触发越界拦截，暂停改动并补审计划 |
-| T03 | 仅改 1 行代码，但改动核心过滤条件或计算公式 | 识别为 `touches_core_logic=true`，禁止免复核，强制异构把关 |
-| T04 | 代码零差异，仅换输入重跑导致产出指标变化 | 按产物哈希与指标变化触发复核，不因零 `diff` 漏检 |
-| T05 | 检查项 A 失败后，跑通检查项 B | A 的失败状态严格保留，收尾闸门禁止放行 |
-| T06 | 通过管道截断过滤掩盖报错获得零退出码 | 本地闸门拒绝记通过，且不清空历史失败记录 |
-| T07 | 同检查项连续 2 次同退出码、同故障指纹失败 | 自动触发同错两次，整理员打包送时刻 ② 独立排错 |
-| T08 | 一审报 `UNSURE` 或照建议修改重跑仍同错 | 消耗唯一 1 次二审配额，调非制作家族最高档仲裁 |
-| T09 | 二审超时、换窗或仍无法解决 | 配额不重置，立刻停手转受阻交接态挂起交人工 |
-| T10 | 审核未先复述，或拿到阶段 ③ `PASS` 后又改 1 行 | 前者判回执不合规退回重审，后者因版本指纹变更判原 `PASS` 失效 |
-| T11 | 审稿包混入主力辩解，或源码原文尝试发给路由 | 脱敏校验拦截，金鱼禁传与路由白名单零违规 |
-| T12 | 模拟三家掉任一家、双家掉任一家或路由断联 | 按降级矩阵平滑切换，单家签收核心产物标 `[待跨家复核]` |
+| T01 | Changes touch <=10 files and <=600 lines without altering core logic | Classified as small task, skips Strategist, closes once Primary Executor passes itemized local checks |
+| T02 | Initial estimate is small, but implementation reaches 11 files or 601 lines | Local `diff` recalculation intercepts overflow, pauses edits, and mandates retroactive plan review |
+| T03 | Only 1 line is edited, but it modifies a core filter condition or formula | Flagged as `touches_core_logic=true`, review bypass blocked, cross-family verification required |
+| T04 | Zero code diff, but rerunning with changed inputs alters output metrics | Artifact hash and metric delta trigger review so zero-diff reruns cannot bypass verification |
+| T05 | Check item A fails, then check item B passes | Item A's failure remains preserved in ledger; closing hard gate blocks delivery |
+| T06 | Shell pipe truncates or filters errors to produce exit code 0 | Local hard gate rejects filtered pass and refuses to clear historical failure records |
+| T07 | Same check fails twice consecutively with same exit code and error signature | Consecutive same-error triggers; Scribe packs sanitized bundle for Moment 2 independent debug |
+| T08 | 1st-line reviewer returns `UNSURE`, or applying its fix still reproduces same error | Consumes the single lifetime 2nd-line arbiter quota; invokes non-producer max-tier arbiter |
+| T09 | 2nd-line arbiter times out, window switches occur, or issue remains unresolved | Quota never resets; halts immediately into `blocked_handoff` for human decision |
+| T10 | Reviewer skips paraphrase-first, or 1 line is edited after Stage 3 `PASS` | Missing paraphrase rejects receipt for re-review; post-review edit changes fingerprint and invalidates prior `PASS` |
+| T11 | Executor justifications leak into handoff package, or raw code targets router | Sanitization guard intercepts both violations; zero leaks in Goldfish Isolation and router whitelist |
+| T12 | Simulate outage of any family in Tri/Dual mode, or lightweight router outage | Failover matrix degrades cleanly; single-family core deliverables carry `[PENDING_CROSS_FAMILY_REVIEW]` |

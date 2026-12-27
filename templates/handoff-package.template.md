@@ -1,21 +1,21 @@
-# 脱敏交接材料包（遵循金鱼禁传零历史红线）
+# Sanitized Handoff Package (Goldfish Isolation: Zero Main-Session History)
 
-> **组装红线**：本材料包仅允许放以下四项客观事实，严禁写入起草过程争论、执行主力自我辩解或引导性结论。
+> **Assembly Guardrail**: Include only the four objective sections below. Drafting arguments, executor self-justifications, and leading conclusions are strictly forbidden.
 
-- **会话 ID**：`<session_id>`
-- **任务 ID**：`<task_id>`
-- **目标阶段**：`<① 审计划 | ② 同错排错 | ③ 交付验收>`
-- **尝试次与版本**：`<try1-v1>`
+- **Session ID**: `<session_id>`
+- **Task ID**: `<task_id>`
+- **Target Stage**: `<Stage 1 Plan Review | Stage 2 Same-Error Debug | Stage 3 Delivery Audit>`
+- **Attempt & Version**: `<try1-v1>`
 
-## 1. 原始任务目标
-<简明陈述原始目标与边界>
+## 1. Original Task Goal
+<Concise statement of the original objective and explicit scope boundaries>
 
-## 2. 冻结口径与规格
-<已拍板的业务规则、输入输出约定、容差与验收标准>
+## 2. Frozen Specification & Rules
+<Approved business rules, input/output contracts, numerical tolerances, and quantitative acceptance criteria>
 
-## 3. 真实差异与产物版本指纹
-- 变更文件清单（去重计数）：`<N 个文件，+A / -D 行>`
-- 产物 SHA-256 或差异指纹：`<fingerprint>`
+## 3. Real Diff & Artifact Fingerprint
+- Changed file manifest (deduplicated count): `<N files, +A / -D lines>`
+- Artifact SHA-256 or diff fingerprint: `<fingerprint>`
 
-## 4. 客观检查证据
-- 各分项验证命令、退出码与核验结果摘要（严禁粘贴经截断过滤掩盖报错的伪干净片段）
+## 4. Objective Check Evidence
+- Itemized verification commands, exit codes, and unedited result summaries (never paste pipe-truncated or error-filtered pseudo-clean output)

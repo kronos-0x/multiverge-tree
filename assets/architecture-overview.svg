@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" xml:space="preserve">
   <defs>
     <style>
-      text{font-family:'SF Mono',Menlo,Consolas,'PingFang SC','Microsoft YaHei',sans-serif;fill:#c9d1d9}
+      text{font-family:'SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace;fill:#c9d1d9}
       .hi{fill:#e6edf3}.dim{fill:#8b949e}.faint{fill:#6e7681}
       .b{font-weight:700}.c{text-anchor:middle}.e{text-anchor:end}
-      .t1{font-size:16px}.t2{font-size:13px}.t3{font-size:11.5px}.s{font-size:10.5px}
+      .t1{font-size:16px}.t2{font-size:12px}.t3{font-size:11px}.s{font-size:9.8px}
       .bl{fill:#79b8ff}.exec{fill:#ffa657}.ver{fill:#b392f0}.core{fill:#56d4c8}.rt{fill:#7ee787}.rev{fill:#e3b341}.rd{fill:#ff7b72}
     </style>
     <marker id="oa" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#7d8590"/></marker>
@@ -22,106 +22,106 @@
 
   <!-- Title Strip -->
   <text x="28" y="66" class="t1 b hi">MULTIVERGE TREE</text>
-  <text x="206" y="66" class="t2 dim">统一五层多智能体协同架构 · 做审异构 · 软硬分治 · 零假通过</text>
-  <rect x="756" y="48" width="106" height="24" rx="5" fill="#13233a" stroke="#388bfd"/><text x="809" y="64" class="c s b bl">三家联合 Tri</text>
-  <rect x="872" y="48" width="106" height="24" rx="5" fill="#281d10" stroke="#db6d28"/><text x="925" y="64" class="c s b exec">双家协同 Dual</text>
-  <rect x="988" y="48" width="106" height="24" rx="5" fill="#102927" stroke="#2f8f87"/><text x="1041" y="64" class="c s b core">单家独立 Single</text>
+  <text x="196" y="66" class="t2 dim">5-Layer Multi-Agent Spec · Cross-Family Verify · 7/5 Split · Zero False Pass</text>
+  <rect x="756" y="48" width="106" height="24" rx="5" fill="#13233a" stroke="#388bfd"/><text x="809" y="64" class="c s b bl">Tri-Family</text>
+  <rect x="872" y="48" width="106" height="24" rx="5" fill="#281d10" stroke="#db6d28"/><text x="925" y="64" class="c s b exec">Dual-Family</text>
+  <rect x="988" y="48" width="106" height="24" rx="5" fill="#102927" stroke="#2f8f87"/><text x="1041" y="64" class="c s b core">Single-Family</text>
   <line x1="24" y1="84" x2="1096" y2="84" stroke="#21262d"/>
 
-  <!-- LEFT COLUMN: L0 + L1 + L2 (x=24..346) -->
+  <!-- LEFT COLUMN: L0 + L1 + L2 (x=24..342) -->
   <rect x="24" y="98" width="318" height="72" rx="8" fill="#161b22" stroke="#484f58"/>
-  <text x="40" y="119" class="s b dim">L0 · 人工决策层（Human-in-the-Loop）</text>
-  <text x="40" y="139" class="t3 hi">目标定义 · 共识前禁写锁拍板</text>
-  <text x="40" y="157" class="s dim">仅在开放权衡与二审无解时介入终裁</text>
+  <text x="40" y="119" class="s b dim">L0 · Human Decision Layer (Human-in-the-Loop)</text>
+  <text x="40" y="139" class="t3 hi">Goal Definition · Pre-Consensus Approval</text>
+  <text x="40" y="157" class="s dim">Intervenes only on open trade-offs &amp; arbiter hold</text>
 
   <line x1="183" y1="170" x2="183" y2="194" stroke="#7d8590" stroke-width="1.4" marker-end="url(#oa)"/>
 
   <rect x="24" y="196" width="318" height="92" rx="8" fill="#161b22" stroke="#ffa657" stroke-width="1.2"/>
-  <text x="40" y="217" class="s b exec">L1 · 分层统筹层（两层记忆隔离）</text>
-  <text x="40" y="238" class="t3 hi">顶层通用统筹 + 隔离式专项项目代理</text>
-  <text x="40" y="257" class="s dim">• 顶层共享规则与红绿榜，不存项目进度</text>
-  <text x="40" y="274" class="s dim">• 专项代理只读本项目状态卡，不下场写代码</text>
+  <text x="40" y="217" class="s b exec">L1 · Tiered Orchestration (2-Tier Memory)</text>
+  <text x="40" y="238" class="t3 hi">General Stewards + Isolated Project Agents</text>
+  <text x="40" y="257" class="s dim">• Top circle shares rules only, never task status</text>
+  <text x="40" y="274" class="s dim">• Project agent reads status card, edits no code</text>
 
   <line x1="183" y1="288" x2="183" y2="312" stroke="#79b8ff" stroke-width="1.4" marker-end="url(#ob)"/>
 
   <rect x="24" y="314" width="318" height="162" rx="8" fill="#161b22" stroke="#388bfd" stroke-width="1.2"/>
-  <text x="40" y="335" class="s b bl">L2 · DAG 编排与 7/5 软硬分治层</text>
+  <text x="40" y="335" class="s b bl">L2 · DAG Orchestration &amp; 7/5 Soft-Hard Split</text>
   <rect x="38" y="346" width="290" height="54" rx="6" fill="#0d1117" stroke="#3fb950"/>
-  <text x="50" y="365" class="s b rt">轻量路由（7 项软建议 · ≥0.90 采纳）</text>
-  <text x="50" y="382" class="s dim">仅收白名单计数/布尔值/≤300字脱敏摘要</text>
-  <text x="50" y="395" class="s faint">判问人/大小/并行/角色/档位/卡死/经验</text>
+  <text x="48" y="364" class="s b rt">Lightweight Router (7 Soft Hints · >=0.90)</text>
+  <text x="48" y="380" class="s dim">Whitelist counts, bools, &lt;=300-char summary</text>
+  <text x="48" y="394" class="s faint">Ask/scale/parallel/role/tier/stall/lesson</text>
 
   <rect x="38" y="410" width="290" height="54" rx="6" fill="#0d1117" stroke="#ff7b72"/>
-  <text x="50" y="429" class="s b rd">本地程序（5 项确定性硬闸门）</text>
-  <text x="50" y="446" class="s dim">分项记账 · 同错两次 · diff 重算规模</text>
-  <text x="50" y="459" class="s faint">6 字段回执验真 · 并发槽与 30 万换窗</text>
+  <text x="48" y="428" class="s b rd">Local Deterministic Code (5 Hard Gates)</text>
+  <text x="48" y="444" class="s dim">Itemized ledger · 2x same error · diff scale</text>
+  <text x="48" y="458" class="s faint">6-field receipt check · slots &amp; 300k handoff</text>
 
-  <!-- MIDDLE COLUMN: L3 EXECUTION WORKSPACE (x=378..728) -->
+  <!-- MIDDLE COLUMN: L3 EXECUTION WORKSPACE (x=378..726) -->
   <line x1="342" y1="395" x2="376" y2="395" stroke="#79b8ff" stroke-width="1.6" marker-end="url(#ob)"/>
 
   <rect x="378" y="98" width="348" height="378" rx="8" fill="#12171f" stroke="#db6d28" stroke-width="1.3"/>
-  <text x="394" y="121" class="s b exec">L3 · 多角色执行工作层（按拓扑映射 1 / 2 / 3 家族）</text>
+  <text x="394" y="121" class="s b exec">L3 · Multi-Role Execution (1 / 2 / 3 Families)</text>
 
   <rect x="394" y="134" width="316" height="72" rx="6" fill="#0d1117" stroke="#56d4c8"/>
-  <text x="408" y="155" class="t3 b core">执行主力（Primary）+ 架构规划员（仅大活）</text>
-  <text x="408" y="174" class="s dim">先读懂现状 → 写草案 → 实施中按真实 diff 重算</text>
-  <text x="408" y="192" class="s rt">普通小活（≤10 文件 / ≤600 行且非核心）自检直通</text>
+  <text x="406" y="155" class="t3 b core">Primary Executor + Strategist (Large Only)</text>
+  <text x="406" y="174" class="s dim">Understand -> draft -> recompute real diff scale</text>
+  <text x="406" y="192" class="s rt">Small (&lt;=10 files / &lt;=600 lines, non-core): fast</text>
 
   <rect x="394" y="218" width="152" height="76" rx="6" fill="#0d1117" stroke="#79b8ff"/>
-  <text x="406" y="238" class="s b bl">只读检索与调研</text>
-  <text x="406" y="256" class="s dim">Explorer / Researcher</text>
-  <text x="406" y="272" class="s faint">严格只读 · 隔绝噪音</text>
-  <text x="406" y="286" class="s faint">只回定位与精炼摘要</text>
+  <text x="404" y="238" class="s b bl">Read-Only Discovery</text>
+  <text x="404" y="256" class="s dim">Explorer / Researcher</text>
+  <text x="404" y="272" class="s faint">Strictly read-only</text>
+  <text x="404" y="286" class="s faint">Pointers &amp; summaries</text>
 
   <rect x="558" y="218" width="152" height="76" rx="6" fill="#0d1117" stroke="#f778ba"/>
-  <text x="570" y="238" class="s b" fill="#f778ba">脱敏整理员 Scribe</text>
-  <text x="570" y="256" class="s dim">五元组交接目录</text>
-  <text x="570" y="272" class="s faint">金鱼禁传（零历史）</text>
-  <text x="570" y="286" class="s faint">禁塞辩解与引导词</text>
+  <text x="568" y="238" class="s b" fill="#f778ba">Sanitizer Scribe</text>
+  <text x="568" y="256" class="s dim">5-tuple handoff dir</text>
+  <text x="568" y="272" class="s faint">Goldfish zero-history</text>
+  <text x="568" y="286" class="s faint">No excuses or bias</text>
 
   <rect x="394" y="306" width="316" height="68" rx="6" fill="#0d1117" stroke="#484f58"/>
-  <text x="408" y="326" class="s b hi">受控并行单元（Worker）与单写者锁</text>
-  <text x="408" y="344" class="s dim">隔离工作区并行 · 单目标仅限单一写入者</text>
-  <text x="408" y="361" class="s faint">异步状态不明先查终态再幂等恢复，防双写污染</text>
+  <text x="406" y="326" class="s b hi">Parallel Workers &amp; Single-Writer Lock</text>
+  <text x="406" y="344" class="s dim">Isolated workspaces · 1 writer per target path</text>
+  <text x="406" y="361" class="s faint">Query terminal state before idempotent retry</text>
 
   <!-- Topology Strip inside L3 -->
   <rect x="394" y="386" width="316" height="76" rx="6" fill="#161b22" stroke="#30363d" stroke-dasharray="3 2"/>
-  <text x="408" y="405" class="s b hi">三种部署拓扑平滑切换（共享同一骨架）</text>
-  <text x="408" y="423" class="s"><tspan class="bl b">三家</tspan><tspan class="dim">：A 统筹核心 · B 高频吞吐 · C 把关重算 + 有限三审</tspan></text>
-  <text x="408" y="439" class="s"><tspan class="exec b">双家</tspan><tspan class="dim">：执行家族干活统筹 · 把关家族独立审核重算</tspan></text>
-  <text x="408" y="455" class="s"><tspan class="core b">单家</tspan><tspan class="dim">：高/中/轻三档 · 零历史隔离审 · 标 [待跨家复核]</tspan></text>
+  <text x="406" y="405" class="s b hi">3 Topologies · Same Skeleton · Zero Refactor</text>
+  <text x="406" y="423" class="s"><tspan class="bl b">Tri   </tspan><tspan class="dim">A core · B throughput · C audit + 3rd tie</tspan></text>
+  <text x="406" y="439" class="s"><tspan class="exec b">Dual  </tspan><tspan class="dim">Exec builds · Verifier audits &amp; recalcs</tspan></text>
+  <text x="406" y="455" class="s"><tspan class="core b">Single</tspan><tspan class="dim"> 3 tiers · isolated · [PENDING_CROSS]</tspan></text>
 
   <!-- RIGHT COLUMN: L4 VERIFICATION & CIRCUIT BREAKER (x=762..1096) -->
   <line x1="726" y1="210" x2="760" y2="210" stroke="#e3b341" stroke-width="1.6" marker-end="url(#oy)"/>
-  <text x="743" y="202" class="c s rev">送审</text>
+  <text x="743" y="202" class="c s rev">Audit</text>
 
   <rect x="762" y="98" width="334" height="378" rx="8" fill="#12171f" stroke="#d29922" stroke-width="1.4"/>
-  <text x="778" y="121" class="s b rev">L4 · 独立把关与熔断仲裁层（只读 · 零历史）</text>
+  <text x="778" y="121" class="s b rev">L4 · Verification &amp; Circuit Breaker (Read-Only)</text>
 
   <rect x="778" y="134" width="302" height="128" rx="6" fill="#0d1117" stroke="#d29922"/>
-  <text x="792" y="155" class="t3 b rev">三个固定审核时刻（① ② ③）</text>
-  <text x="792" y="175" class="s hi">① 开工前审计划 PASS → 解锁大活/核心编码</text>
-  <text x="792" y="193" class="s hi">② 同错两次排错 → 独立定位根因（非验收）</text>
-  <text x="792" y="211" class="s hi">③ 交付前验成果与重算 → 当前版本 PASS 放行</text>
-  <text x="792" y="232" class="s dim">先用 2 句复述前提 · 四维审查清单 · 每关 ≤2 轮</text>
-  <text x="792" y="249" class="s dim">Blocker 必改 · Major 应改 · Nit 默认不改</text>
+  <text x="790" y="155" class="t3 b rev">Three Fixed Review Moments (1 · 2 · 3)</text>
+  <text x="790" y="175" class="s hi">1. Pre-work plan PASS -> unlock core coding</text>
+  <text x="790" y="193" class="s hi">2. 2x same error -> root cause (not delivery)</text>
+  <text x="790" y="211" class="s hi">3. Pre-delivery audit &amp; recalc -> release</text>
+  <text x="790" y="232" class="s dim">Paraphrase-first (2 sentences) · max 2 rounds</text>
+  <text x="790" y="249" class="s dim">Blocker: must · Major: should · Nit: skip</text>
 
   <rect x="778" y="274" width="302" height="86" rx="6" fill="#0d1117" stroke="#8a63d2"/>
-  <text x="792" y="295" class="t3 b ver">疑难二审与有限三审（严控配额熔断）</text>
-  <text x="792" y="314" class="s dim">• 二审排除制作家族，每原任务限 1 次（超时不重置）</text>
-  <text x="792" y="331" class="s dim">• 有限三审（仅三家）：双强同版冲突且第三家零参与</text>
-  <text x="792" y="348" class="s rd">• 仍无解 → 停止续跑，保留现场转「受阻交接」</text>
+  <text x="790" y="295" class="t3 b ver">2nd-Line Arbiter &amp; Limited 3rd-Line</text>
+  <text x="790" y="314" class="s dim">• Non-producer, max 1/task (no reset on timeout)</text>
+  <text x="790" y="331" class="s dim">• 3rd-line (Tri): 2-way conflict, zero 3rd edit</text>
+  <text x="790" y="348" class="s rd">• Unresolved -> halt into blocked_handoff</text>
 
   <rect x="778" y="372" width="302" height="90" rx="6" fill="#101a14" stroke="#3fb950"/>
-  <text x="792" y="393" class="t3 b rt">6 字段正式回执（防假通过硬契约）</text>
-  <text x="792" y="412" class="s dim">任务 · 阶段 · 实际家族 · 版本指纹 · 证据 · 结论</text>
-  <text x="792" y="430" class="s hi">只认匹配当前版本指纹的阶段 ③ PASS</text>
-  <text x="792" y="448" class="s faint">审后再改 1 行、缺回执或模板回显一律判失效</text>
+  <text x="790" y="393" class="t3 b rt">6-Field Formal Receipt (Anti-False-Pass)</text>
+  <text x="790" y="412" class="s dim">Task · Stage · Family · Hash · Checks · Verdict</text>
+  <text x="790" y="430" class="s hi">Only current-fingerprint Stage 3 PASS counts</text>
+  <text x="790" y="448" class="s faint">1 post-audit edit or echoed template fails gate</text>
 
   <!-- Return PASS / Feedback Arrow across bottom -->
   <path d="M 929 476 V 502 H 183 V 478" fill="none" stroke="#7ee787" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#og)"/>
-  <rect x="378" y="492" width="364" height="18" rx="4" fill="#0d1117"/>
-  <text x="560" y="505" class="c s rt">✓ 阶段 ③ PASS 回流交付 · CHANGES 退修 · UNSURE 挂人工</text>
+  <rect x="356" y="492" width="408" height="18" rx="4" fill="#0d1117"/>
+  <text x="560" y="505" class="c s rt">✓ Stage 3 PASS delivers · CHANGES reworks · UNSURE holds for human</text>
 
   <!-- Footer Status Strip -->
   <line x1="24" y1="524" x2="1096" y2="524" stroke="#21262d"/>

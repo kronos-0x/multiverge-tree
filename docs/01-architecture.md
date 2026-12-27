@@ -1,85 +1,85 @@
-# 01 · 统一五层骨架与通用角色权限矩阵
+# 01 · Unified Five-Layer Skeleton & Generic Role Permission Matrix
 
-> 返回总览：[README.md](../README.md) · 下一节：[02 · 三种部署拓扑](./02-topologies.md)
+> **English** | [简体中文](./zh-CN/01-architecture.md) · Overview: [README.md](../README.md) · Next: [02 · Deployment Topologies](./02-topologies.md)
 
-## 1. 五层全景流转图
+## 1. Five-Layer End-to-End Flow
 
 ```mermaid
 flowchart TD
-    L0["层 0 · 决策者（人）<br/>目标定义 · 共识拍板 · 异常终裁"]
-    L1["层 1 · 分层统筹层（两层记忆隔离）<br/>顶层通用统筹 + 隔离式专项项目代理"]
-    L2["层 2 · 任务编排与软硬分治路由层<br/>DAG 依赖图 · 单写者锁 · 轻量路由（7 项建议）+ 本地程序（5 项硬判）"]
+    L0["Layer 0 · Decision Maker (Human)<br/>Goal Definition · Consensus Approval · Final Escalation"]
+    L1["Layer 1 · Tiered Orchestration (Two-Tier Memory Isolation)<br/>Top-Level General Stewards + Isolated Project Agents"]
+    L2["Layer 2 · DAG Orchestration & 7/5 Soft-Hard Split<br/>DAG Dependencies · Single-Writer Lock · Lightweight Router (7) + Local Hard Gates (5)"]
 
-    subgraph L3["层 3 · 多角色执行工作层（映射至 1 / 2 / 3 家模型）"]
+    subgraph L3["Layer 3 · Multi-Role Execution Layer (Mapped to 1 / 2 / 3 Model Families)"]
         direction LR
-        E1["执行主力<br/>读懂 · 草案 · 编码自检"]
-        E2["架构规划员（仅大活）<br/>补风险 · 依赖 · 回滚 · 验收"]
-        E3["轻量只读集群<br/>检索 · 调研 · 脱敏整理"]
-        E4["并行执行单元<br/>独立工作区 · 受控并发"]
+        E1["Primary Executor<br/>Understand · Plan Draft · Implement & Self-Check"]
+        E2["Strategist (Large Tasks Only)<br/>Risks · Dependencies · Rollback · Acceptance"]
+        E3["Lightweight Read-Only Pool<br/>Explorer · Researcher · Scribe"]
+        E4["Parallel Workers<br/>Isolated Workspaces · Bounded Concurrency"]
     end
 
-    G1{"时刻 ①<br/>开工前审计划"}
-    G2{"时刻 ②<br/>同错两次排错"}
-    G3{"时刻 ③<br/>交付前验成果与重算"}
+    G1{"Moment 1<br/>Pre-Work Plan Review"}
+    G2{"Moment 2<br/>Consecutive Same-Error Debug"}
+    G3{"Moment 3<br/>Pre-Delivery Audit & Recalc"}
 
-    subgraph L4["层 4 · 独立把关与仲裁层（只读 · 零主会话上下文）"]
+    subgraph L4["Layer 4 · Independent Verification & Arbitration (Read-Only · Zero Main History)"]
         direction LR
-        V1["一审独立审核员<br/>先复述再挑错 · 四维审查 · 正式回执"]
-        V2["二审仲裁者<br/>最高档推理 · 每任务限 1 次 · 排除制作家族"]
-        V3["有限三审（仅三家模式）<br/>双强同版冲突且第三家零参与"]
+        V1["1st-Line Independent Reviewer<br/>Paraphrase-First · 4-Dim Audit · Formal Receipt"]
+        V2["2nd-Line Arbiter<br/>Max Reasoning · Limit 1/Task · Exclude Producer"]
+        V3["Limited 3rd-Line Tie-Breaker (Tri Only)<br/>Two High-Tier Conflicts & Zero 3rd-Family Edits"]
     end
 
-    PASS["当前版本阶段 ③ PASS<br/>回流交付"]
-    HOLD["受阻交接 / 人工挂起<br/>保留完整现场 · 绝不降标放行"]
+    PASS["Current-Version Stage 3 PASS<br/>Deliver Upstream"]
+    HOLD["Blocked Handoff / Human Hold<br/>Preserve Full Ledger · Never Lower Standards"]
 
     L0 --> L1 --> L2 --> L3
-    L3 -->|"大活 / 动核心逻辑"| G1
-    G1 -->|"脱敏计划包"| V1
-    V1 -->|"时刻 ① PASS / CHANGES"| L3
-    L3 -->|"同一检查连续两次同错"| G2
-    G2 -->|"脱敏排错包"| V1
-    V1 -->|"修复方案（时刻 ②）"| L3
-    V1 -->|"定位不了或改后仍同错"| V2
-    V2 -->|"双强意见冲突（三家模式）"| V3
-    V2 -->|"无解或配额用尽"| HOLD
-    V3 -->|"仍无解"| HOLD
-    V2 -->|"定位方案"| L3
-    V3 -->|"终裁结论"| L3
-    L3 -->|"检查点 + 交付清单 + 版本"| G3
-    G3 -->|"脱敏交付包"| V1
-    V1 -->|"当前版本阶段 ③ PASS"| PASS
-    V1 -->|"阶段 ③ CHANGES（最多两轮）"| L3
+    L3 -->|"Large Task / Core Logic"| G1
+    G1 -->|"Sanitized Plan Package"| V1
+    V1 -->|"Moment 1 PASS / CHANGES"| L3
+    L3 -->|"Same Check Fails Twice Identically"| G2
+    G2 -->|"Sanitized Debug Package"| V1
+    V1 -->|"Fix Plan (Moment 2)"| L3
+    V1 -->|"UNSURE or Same Error Persists"| V2
+    V2 -->|"High-Tier Conflict (Tri Mode)"| V3
+    V2 -->|"Unresolved or Quota Exhausted"| HOLD
+    V3 -->|"Still Unresolved"| HOLD
+    V2 -->|"Root-Cause Fix"| L3
+    V3 -->|"Final Ruling"| L3
+    L3 -->|"Checkpoint + Manifest + Fingerprint"| G3
+    G3 -->|"Sanitized Delivery Package"| V1
+    V1 -->|"Current-Version Stage 3 PASS"| PASS
+    V1 -->|"Stage 3 CHANGES (Max 2 Rounds)"| L3
     PASS --> L1 --> L0
     HOLD --> L0
 ```
 
-## 2. 两层记忆隔离（层 1 统筹规范）
+## 2. Two-Tier Memory Isolation (Layer 1 Governance)
 
-- **顶层共享记忆圈**：仅由固定顶层通用统筹角色（总控、项目总管、规则、记忆、资源、情报等）共享，只存跨项目生效的现行规矩与红绿榜，不存任何具体项目进度。
-- **项目级隔离记忆槽**：每个长期业务项目挂载独立专项代理与专属状态卡（进展唯一真相来源）；新增或归档项目无需改动顶层全局规则，杜绝多项目并行污染全局上下文。
-- **统筹不下场原则**：统筹层只拆活、验回执、挂决策门与汇报，不替底层窗口重读海量源码，也不直接改项目代码。
+- **Top-Level Shared Memory Circle**: Shared only among a fixed set of general orchestration roles (Controller, Program Manager, Rules, Memory, Resources, Intelligence). Stores only active cross-project rules and lessons learned; never stores individual project progress.
+- **Isolated Project Memory Slots**: Every long-running project mounts its own dedicated project agent and status card (the single source of truth for progress). Adding or archiving projects never touches top-level global rules, preventing cross-project context pollution.
+- **Hands-Off Orchestration Rule**: Layer 1 decomposes work, validates receipts, raises human decision gates, and reports results. It never rereads massive source trees on behalf of worker windows and never edits project source code directly.
 
-## 3. DAG 编排、单写者锁与幂等恢复（层 2 规范）
+## 3. DAG Orchestration, Single-Writer Lock, and Idempotent Recovery (Layer 2)
 
-1. **显式有向无环图（DAG）**：编排图声明任务先后依赖与并行支线，但不盲目自动推进；必须由统筹层核验前置产物与 `PASS` 回执后，显式拉起下游执行单元。
-2. **单目标单写者锁（Single-Writer Lock）**：同一目标文件或产物目录同一时刻仅允许单一执行单元持有写入权；并行单元须在隔离工作区或无冲突路径上工作。
-3. **幂等恢复防双写**：异步启动任务返回超时或状态不明时，先查询原请求终态并尝试幂等恢复；确认旧进程彻底停止且明确失败后，才允许携带前次任务引用重建重试。
-4. **轻量只读快问通道（可选）**：对短判断可提供无状态只读入口（关闭标准输入、限目录与总超时、只传脱敏问题）；仅给意见，绝不能代替正式审核回执。
+1. **Explicit Directed Acyclic Graph (DAG)**: The DAG declares task order and parallel branches, but never advances blindly. Layer 1 verifies upstream artifacts and valid `PASS` receipts before explicitly dispatching downstream workers.
+2. **Single-Writer Lock**: At most one execution unit may hold write permission on any target file or artifact directory at any time. Parallel workers must run in isolated workspaces or strictly disjoint paths.
+3. **Idempotent Recovery Against Double Writes**: When an async dispatch times out or returns an ambiguous status, query the original request's terminal state first and attempt idempotent recovery. Only after confirming the prior process has terminated and failed may a retry spawn with a reference to the prior task ID.
+4. **Lightweight Read-Only Quick-Query Channel (Optional)**: Short judgment queries may use a stateless read-only entry (stdin closed, scoped directory, strict timeout, sanitized question only). It offers advisory input only and can never substitute for a formal review receipt.
 
-## 4. 通用角色能力与权限硬边界
+## 4. Generic Capability Roles & Hard Permission Boundaries
 
-| 通用角色位 | 工具权限硬上限 | 推荐模型能力画像 | 触发时机与职责边界 |
+| Generic Role | Hard Tool-Permission Cap | Target Model Profile | Trigger & Responsibility Boundary |
 |---|---|---|---|
-| **统筹代理（Coordinator）** | 编排管理、读写状态卡（禁改项目源码） | 强指令遵循 + 稳定规划 | 拆解 DAG、核验前置 PASS、挂起人工决策门、汇总交付 |
-| **执行主力（Primary Executor）** | 目标工作区受控读写 + 执行命令 | 均衡高推理 + 强代码调用 | 读懂现状、写计划草案、执行共识前禁写锁、编码自检与落盘 |
-| **架构规划员（Strategist）** | 严格只读 | 深度系统架构推理（锁最高档） | **仅大活触发**：在范围清单上补全风险、依赖、回滚与量化验收项 |
-| **本地检索员（Explorer）** | 严格只读（仅本地） | 高速、低成本、长上下文 | 扫描仓库与本地文档，只回定位与精炼摘要，隔绝主窗噪音 |
-| **外部调研员（Researcher）** | 严格只读（仅外部检索） | 高速检索 + 来源归纳 | 查阅外部文档与规范，只回结论与可靠来源链接 |
-| **脱敏整理员（Scribe）** | 仅写本任务交接目录 | 高速结构化提炼 | 按五元组路径组装脱敏交接包与升级包，执行金鱼禁传过滤 |
-| **并行执行单元（Worker）** | 隔离工作区读写 | 继承执行主力画像 | 对无路径冲突子任务受控并行实施，受全局并发与内存水位约束 |
-| **轻量路由模型（Router）** | 无任何文件与命令权限 | 超低延迟分类小模型 | 仅收白名单 JSON，输出 7 项启发式路由建议与置信度 |
-| **窗内轻审员（Local Reviewer）** | 严格只读（全新隔离会话） | 均衡高推理 | 非核心小逻辑改动的窗内轻量独立复核，节省跨家开销 |
-| **异构审核员（Cross-Family Verifier）** | 严格只读（全新隔离、禁再派审） | 高严谨度代码与逻辑审计 | 承担大活与核心口径的 ①②③ 三时刻审查与关键指标独立重算 |
-| **二审 / 三审仲裁者（Arbiter）** | 严格只读（全新隔离、限 1 次） | 最高档深度推理上限 | 排除制作家族；二审每原任务限 1 次且超时不重置；三审仅限三家双强冲突 |
+| **Coordinator** | Orchestration APIs, status cards (no project code edits) | Strong instruction following + stable planning | Decompose DAG, verify upstream PASS receipts, raise human gates, consolidate delivery |
+| **Primary Executor** | Scoped workspace read/write + shell execution | Balanced high reasoning + strong tool calling | Understand context, draft plans, enforce pre-consensus write lock, implement & self-verify |
+| **Strategist** | Strictly read-only | Deep architectural reasoning (locked to max tier) | **Large tasks only**: enrich scope drafts with risks, dependencies, rollback plans, and quantitative checks |
+| **Explorer** | Strictly read-only (local workspace only) | Fast, low-cost, long-context | Scan repositories and local docs; return exact pointers and concise summaries to isolate noise |
+| **Researcher** | Strictly read-only (external retrieval only) | Fast search + source synthesis | Look up external documentation and standards; return conclusions with primary source links |
+| **Scribe** | Write-only inside current task's handoff directory | Fast structured extraction | Assemble 5-tuple sanitized handoff and escalation packages while enforcing Goldfish Isolation |
+| **Parallel Worker** | Isolated workspace read/write | Inherits Primary Executor profile | Execute path-disjoint subtasks in parallel under global concurrency and memory watermarks |
+| **Lightweight Router** | Zero file or command permissions | Ultra-low-latency classifier model | Receives whitelist JSON only; outputs 7 heuristic routing recommendations with confidence scores |
+| **Local Reviewer** | Strictly read-only (fresh isolated session) | Balanced high reasoning | Lightweight in-window independent check for non-core logic changes to save cross-family cost |
+| **Cross-Family Verifier** | Strictly read-only (fresh isolated session, no recursive delegation) | High-rigor code & logic auditing | Runs Moments 1, 2, and 3 reviews for large/core tasks plus independent recalculation of key metrics |
+| **Arbiter (2nd / 3rd Line)** | Strictly read-only (fresh isolated session, max 1/task) | Max reasoning ceiling | Excludes producer family; 2nd-line limited to 1 shot per original task (never reset); 3rd-line limited to Tri-Family high-tier conflicts |
 
-> **可选外挂（专项创作池解耦）**：若系统同时承担长文撰写或复杂视觉出图，建议挂为独立「专项创作池」，仅输出文案或绘图代码，由执行主力落盘校验，不混入核心代码把关链路。
+> **Optional Plugin (Decoupled Creative Pool)**: If your workflow also covers long-form prose or complex visual charting, attach a separate creative pool that outputs text or plotting scripts only. The Primary Executor handles disk writes, rendering, and verification so creative workloads never mix into core verification gates.
